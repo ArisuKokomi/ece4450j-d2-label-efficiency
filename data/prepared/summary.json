@@ -1,0 +1,100 @@
+{
+  "dataset": "20 Newsgroups by date",
+  "archive_url": "https://people.csail.mit.edu/jrennie/20Newsgroups/20news-bydate.tar.gz",
+  "archive_sha256": "8f1b2514ca22a5ade8fbb9cfa5727df95fa587f4c87b786e15c759fa66d95610",
+  "remove": [
+    "headers",
+    "footers",
+    "quotes"
+  ],
+  "topics_by_label": [
+    "alt.atheism",
+    "comp.graphics",
+    "comp.os.ms-windows.misc",
+    "comp.sys.ibm.pc.hardware",
+    "comp.sys.mac.hardware",
+    "comp.windows.x",
+    "misc.forsale",
+    "rec.autos",
+    "rec.motorcycles",
+    "rec.sport.baseball",
+    "rec.sport.hockey",
+    "sci.crypt",
+    "sci.electronics",
+    "sci.med",
+    "sci.space",
+    "soc.religion.christian",
+    "talk.politics.guns",
+    "talk.politics.mideast",
+    "talk.politics.misc",
+    "talk.religion.misc"
+  ],
+  "validation_fraction": 0.15,
+  "split_seed": 42,
+  "sampling_seeds": [
+    0,
+    1,
+    2
+  ],
+  "budget_percent": [
+    5,
+    10,
+    25,
+    50,
+    100
+  ],
+  "tokenizer": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "caps_excluding_special_tokens": [
+    48,
+    192
+  ],
+  "split_counts": {
+    "train_pool": 9616,
+    "test": 7532,
+    "validation": 1698
+  },
+  "empty_bodies": {
+    "test": 215,
+    "train_pool": 256,
+    "validation": 44
+  },
+  "counts_by_seed_and_budget": {
+    "0": {
+      "5": 481,
+      "10": 962,
+      "25": 2404,
+      "50": 4808,
+      "100": 9616
+    },
+    "1": {
+      "5": 481,
+      "10": 962,
+      "25": 2404,
+      "50": 4808,
+      "100": 9616
+    },
+    "2": {
+      "5": 481,
+      "10": 962,
+      "25": 2404,
+      "50": 4808,
+      "100": 9616
+    }
+  },
+  "versions": {
+    "python": "3.10.21",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "transformers": "4.49.0",
+    "tokenizers": "0.21.4"
+  },
+  "sha256": {
+    "prefixes_test.jsonl.gz": "962360c05911616a110c8664c93e6c7b0fa6629491410d94c759425e176e238e",
+    "prefixes_train_pool.jsonl.gz": "a2ab93346f45ac40568edc7a221a05cfbc29e3874a9792380c61a4a30b261195",
+    "prefixes_validation.jsonl.gz": "14433d26d6ea6496633648f2800af212d632aa973030e16a508d42a504783e47",
+    "samples.csv": "ae2b4254a0f90a043653deadfda2ea07d2372d39d3fffc9f5edd6c94ecc332dc",
+    "splits.csv": "d8b95d026faeabd9848e1817478df75b623b5d1c4292335ea5efcb63fc2edc24"
+  }
+}

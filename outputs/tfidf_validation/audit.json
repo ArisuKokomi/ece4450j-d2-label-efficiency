@@ -1,0 +1,10 @@
+{
+  "method": "tfidf",
+  "split": "validation",
+  "conditions_verified": 18,
+  "predictions_verified": 30564,
+  "training_memberships_verified": 57699,
+  "training_only_vocabularies_and_idfs_verified": 18,
+  "selected_C_verified": 18,
+  "target_macro_f1": 0.6307808362002119
+}

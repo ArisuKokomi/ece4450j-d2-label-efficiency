@@ -1,0 +1,7 @@
+.cache/
+__pycache__/
+.ipynb_checkpoints/
+/data/prepared/prefixes_*.jsonl.gz
+/data/embeddings/
+/data/rebuild/
+/outputs/replay*/

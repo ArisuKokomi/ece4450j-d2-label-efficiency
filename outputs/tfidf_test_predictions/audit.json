@@ -1,0 +1,9 @@
+{
+  "conditions_verified": 18,
+  "test_posts_per_condition": 7532,
+  "posts_shortened_192_to_48": 5946,
+  "fraction_shortened_192_to_48": 0.7894317578332448,
+  "predictions_verified": 135576,
+  "validation_lock_sha256": "26cca762f1b0b8b1ef1671cc0cb5804d4453ed2fd3fe9ae68eb4d62ca3959901",
+  "predictions_sha256": "02cd132fd028aaf3497da77c2cbcae711a17934dfaf4ae047ea707e87f0ced6c"
+}

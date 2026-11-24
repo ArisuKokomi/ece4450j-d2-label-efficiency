@@ -1,0 +1,173 @@
+{
+  "method": "tfidf",
+  "locked_utc": "2026-11-24T09:02:31.752039+00:00",
+  "target_macro_f1": 0.6307808362002119,
+  "target_scores": [
+    {
+      "budget": 25,
+      "seed": 0,
+      "cap": 192,
+      "macro_f1": 0.629122768021703
+    },
+    {
+      "budget": 25,
+      "seed": 1,
+      "cap": 192,
+      "macro_f1": 0.628797643566749
+    },
+    {
+      "budget": 25,
+      "seed": 2,
+      "cap": 192,
+      "macro_f1": 0.6344220970121837
+    }
+  ],
+  "selection": [
+    {
+      "budget": 5,
+      "seed": 0,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 5,
+      "seed": 1,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 5,
+      "seed": 2,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 10,
+      "seed": 0,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 10,
+      "seed": 1,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 10,
+      "seed": 2,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 25,
+      "seed": 0,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 25,
+      "seed": 1,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 25,
+      "seed": 2,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 50,
+      "seed": 0,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 50,
+      "seed": 1,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 50,
+      "seed": 2,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 100,
+      "seed": 0,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 100,
+      "seed": 1,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 100,
+      "seed": 2,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "budget": 10,
+      "seed": 0,
+      "cap": 48,
+      "best_C": 10.0
+    },
+    {
+      "budget": 10,
+      "seed": 1,
+      "cap": 48,
+      "best_C": 10.0
+    },
+    {
+      "budget": 10,
+      "seed": 2,
+      "cap": 48,
+      "best_C": 10.0
+    }
+  ],
+  "tfidf_config": {
+    "analyzer": "word",
+    "lowercase": true,
+    "token_pattern": "(?u)\\b\\w\\w+\\b",
+    "ngram_range": [
+      1,
+      1
+    ],
+    "min_df": 1,
+    "max_df": 1.0,
+    "max_features": null,
+    "stop_words": null,
+    "use_idf": true,
+    "smooth_idf": true,
+    "sublinear_tf": false,
+    "norm": "l2"
+  },
+  "lr_config": {
+    "solver": "lbfgs",
+    "penalty": "l2",
+    "fit_intercept": true,
+    "tol": 0.0001,
+    "max_iter": 1000,
+    "C_grid": [
+      0.1,
+      1.0,
+      10.0
+    ]
+  },
+  "selection_rule": "Highest validation Macro-F1, smallest C on an exact tie",
+  "target_rule": "Mean of the three TF-IDF validation Macro-F1 scores at 25% / 192 tokens",
+  "data_summary_sha256": "d552bdb8bedf1765bbc55b27f1e3173a9f7fcfffbbb740c5c9c3ab2d1246a2d0",
+  "artifacts_sha256": {
+    "conditions.csv": "025ca305bbd8cba0dfd19f058fd32bbc3de0f3bd1a5928faffd53eb15de3f65a",
+    "predictions.csv": "d01160e2319957c303ee9af39b3bd0d6b9eac7b5f9028a78fa86438aef6108f7",
+    "run.json": "e728e21757e7a0cf4ff302c6ec76524044903d3f7f2d417c4a8116288649f8f7",
+    "train_inputs.csv": "ee0cac4360f24b691a0691b92cfa98374816d59db02d5809ec3f864d47feb0e1"
+  }
+}
