@@ -75,6 +75,23 @@ python run_validation.py --offline --output-dir outputs/replay_seed0_10pct_192
 
 Codex（GPT-6.2 Astra）协助实现并执行了本次联调及复核。组员可用上述命令复查结果，再按实际工作填写 AI 使用声明和个人贡献记录。
 
+## MiniLM 正式实验
+
+在实验环境完成 `python prepare_data.py` 后，依次运行下面的命令。MiniLM 和 TF-IDF 使用同一份数据清单和逻辑回归参数网格。首次运行需要获取固定版本的模型权重。缓存就绪后可加 `--offline` 复跑。
+
+```powershell
+python run_minilm.py validate
+python run_minilm.py verify-validation
+python run_minilm.py export --offline
+python run_minilm.py verify-export
+```
+
+验证阶段每种长度只编码所需的训练帖子并集和验证集，192 token 对应 11,314 篇，48 token 对应 4,325 篇。向量缓存在 `data/embeddings/formal/`，按帖子 ID 取出各档训练向量。同一长度的多组实验复用向量，`run.json` 按长度保存实际编码耗时、帖子数、批量、线程和缓存命中情况。
+
+`outputs/minilm_validation/` 的 `conditions.csv` 汇总 18 组验证分数和选中的 `C`，`train_inputs.csv` 和 `predictions.csv` 用于核对逐帖输入与分数。`lock.json` 记录每组选参、数据和文件摘要，并引用已定的 TF-IDF 共同门槛。
+
+导出阶段先复现锁定的验证预测，再对两种长度分别编码测试正文。`outputs/minilm_test_predictions/predictions.csv` 的字段与 TF-IDF 测试盲预测一致，可以交给评分流程。两个阶段分别保存编码与分类器耗时。现有输出目录受覆盖保护，可用 `--output-dir` 指定新的复跑目录。要导出一份验证复跑结果，可在 `export` 和 `verify-export` 中指定同一个 `--validation-dir`。
+
 ## 读取第一轮输入
 
 在本目录的 Python 或 Notebook 中运行以下代码。两条流程调用同一个 `load_inputs`，返回的表以 `post_id` 为索引并按 ID 排序。用 `text` 作为模型输入，`label` 作为监督信号。`post_id` 包含原始主题目录名，只用于关联与核对。

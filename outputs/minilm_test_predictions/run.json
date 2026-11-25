@@ -1,0 +1,371 @@
+{
+  "method": "minilm",
+  "split": "test",
+  "started_utc": "2026-11-25T08:11:07.299666+00:00",
+  "cpu": "AMD Ryzen AI 7 H 350 w/ Radeon 860M",
+  "cpu_threads": 4,
+  "batch_size": 32,
+  "versions": {
+    "numpy": "1.26.4",
+    "scipy": "1.15.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "torch": "2.6.0",
+    "transformers": "4.49.0",
+    "tokenizers": "0.21.4"
+  },
+  "finished_utc": "2026-11-25T08:14:21.476113+00:00",
+  "validation_lock_sha256": "38f1d1b9d6f85d0101fbae14f8f0f25620574f6ebc4e912be703f492bee67d66",
+  "target_macro_f1": 0.6307808362002119,
+  "validation_audit": {
+    "method": "minilm",
+    "conditions_verified": 18,
+    "selected_C_verified": 18,
+    "predictions_verified": 30564,
+    "training_memberships_verified": 57699,
+    "target_macro_f1": 0.6307808362002119
+  },
+  "validation_replay_encoding_by_cap": {
+    "192": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "cap": 192,
+      "embedding_dim": 384,
+      "pooling": "attention_mask_mean_then_l2",
+      "dtype": "float32",
+      "device": "cpu",
+      "versions": {
+        "torch": "2.6.0",
+        "transformers": "4.49.0",
+        "tokenizers": "0.21.4"
+      },
+      "batch_size": 32,
+      "posts_requested": 11314,
+      "cache_hits": 11314,
+      "posts_encoded": 0,
+      "encoding_seconds": 0.0,
+      "original_encoding_passes": [
+        {
+          "model": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "cap": 192,
+          "embedding_dim": 384,
+          "pooling": "attention_mask_mean_then_l2",
+          "dtype": "float32",
+          "device": "cpu",
+          "versions": {
+            "torch": "2.6.0",
+            "transformers": "4.49.0",
+            "tokenizers": "0.21.4"
+          },
+          "encoding_seconds": 272.8719808000001,
+          "posts_encoded": 11314,
+          "batch_size": 32,
+          "torch_threads": 4,
+          "torch_interop_threads": 1,
+          "pass_id": 1,
+          "posts_used": 11314
+        }
+      ],
+      "cache_file": "minilm_192.sqlite3"
+    },
+    "48": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "cap": 48,
+      "embedding_dim": 384,
+      "pooling": "attention_mask_mean_then_l2",
+      "dtype": "float32",
+      "device": "cpu",
+      "versions": {
+        "torch": "2.6.0",
+        "transformers": "4.49.0",
+        "tokenizers": "0.21.4"
+      },
+      "batch_size": 32,
+      "posts_requested": 4325,
+      "cache_hits": 4325,
+      "posts_encoded": 0,
+      "encoding_seconds": 0.0,
+      "original_encoding_passes": [
+        {
+          "model": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "cap": 48,
+          "embedding_dim": 384,
+          "pooling": "attention_mask_mean_then_l2",
+          "dtype": "float32",
+          "device": "cpu",
+          "versions": {
+            "torch": "2.6.0",
+            "transformers": "4.49.0",
+            "tokenizers": "0.21.4"
+          },
+          "encoding_seconds": 29.01517049999984,
+          "posts_encoded": 4325,
+          "batch_size": 32,
+          "torch_threads": 4,
+          "torch_interop_threads": 1,
+          "pass_id": 1,
+          "posts_used": 4325
+        }
+      ],
+      "cache_file": "minilm_48.sqlite3"
+    }
+  },
+  "test_encoding_by_cap": {
+    "192": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "cap": 192,
+      "embedding_dim": 384,
+      "pooling": "attention_mask_mean_then_l2",
+      "dtype": "float32",
+      "device": "cpu",
+      "versions": {
+        "torch": "2.6.0",
+        "transformers": "4.49.0",
+        "tokenizers": "0.21.4"
+      },
+      "batch_size": 32,
+      "posts_requested": 7532,
+      "cache_hits": 0,
+      "posts_encoded": 7532,
+      "encoding_seconds": 153.84689630000003,
+      "original_encoding_passes": [
+        {
+          "model": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "cap": 192,
+          "embedding_dim": 384,
+          "pooling": "attention_mask_mean_then_l2",
+          "dtype": "float32",
+          "device": "cpu",
+          "versions": {
+            "torch": "2.6.0",
+            "transformers": "4.49.0",
+            "tokenizers": "0.21.4"
+          },
+          "encoding_seconds": 153.84689630000003,
+          "posts_encoded": 7532,
+          "batch_size": 32,
+          "torch_threads": 4,
+          "torch_interop_threads": 1,
+          "pass_id": 2,
+          "posts_used": 7532
+        }
+      ],
+      "cache_file": "minilm_192.sqlite3"
+    },
+    "48": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "cap": 48,
+      "embedding_dim": 384,
+      "pooling": "attention_mask_mean_then_l2",
+      "dtype": "float32",
+      "device": "cpu",
+      "versions": {
+        "torch": "2.6.0",
+        "transformers": "4.49.0",
+        "tokenizers": "0.21.4"
+      },
+      "batch_size": 32,
+      "posts_requested": 7532,
+      "cache_hits": 0,
+      "posts_encoded": 7532,
+      "encoding_seconds": 32.4015846999996,
+      "original_encoding_passes": [
+        {
+          "model": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "cap": 48,
+          "embedding_dim": 384,
+          "pooling": "attention_mask_mean_then_l2",
+          "dtype": "float32",
+          "device": "cpu",
+          "versions": {
+            "torch": "2.6.0",
+            "transformers": "4.49.0",
+            "tokenizers": "0.21.4"
+          },
+          "encoding_seconds": 32.4015846999996,
+          "posts_encoded": 7532,
+          "batch_size": 32,
+          "torch_threads": 4,
+          "torch_interop_threads": 1,
+          "pass_id": 2,
+          "posts_used": 7532
+        }
+      ],
+      "cache_file": "minilm_48.sqlite3"
+    }
+  },
+  "conditions": [
+    {
+      "seed": 0,
+      "budget": 5,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.013096600000153558,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008426699999745324
+    },
+    {
+      "seed": 1,
+      "budget": 5,
+      "cap": 192,
+      "best_C": 10.0,
+      "refit_lr_seconds": 0.025966900000184978,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.009136499999840453
+    },
+    {
+      "seed": 2,
+      "budget": 5,
+      "cap": 192,
+      "best_C": 10.0,
+      "refit_lr_seconds": 0.02734680000003209,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008565699999962817
+    },
+    {
+      "seed": 0,
+      "budget": 10,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.02559659999997166,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008919700000205921
+    },
+    {
+      "seed": 1,
+      "budget": 10,
+      "cap": 192,
+      "best_C": 10.0,
+      "refit_lr_seconds": 0.04556559999991805,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008777099999861093
+    },
+    {
+      "seed": 2,
+      "budget": 10,
+      "cap": 192,
+      "best_C": 10.0,
+      "refit_lr_seconds": 0.04706929999974818,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008501200000409881
+    },
+    {
+      "seed": 0,
+      "budget": 25,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.05354720000013913,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008656500000142842
+    },
+    {
+      "seed": 1,
+      "budget": 25,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.069162199999937,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008963899999798741
+    },
+    {
+      "seed": 2,
+      "budget": 25,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.05935300000010102,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008947299999817915
+    },
+    {
+      "seed": 0,
+      "budget": 50,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.11972299999979441,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.00860130000000936
+    },
+    {
+      "seed": 1,
+      "budget": 50,
+      "cap": 192,
+      "best_C": 10.0,
+      "refit_lr_seconds": 0.28426219999983005,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008545700000013312
+    },
+    {
+      "seed": 2,
+      "budget": 50,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.12268390000008367,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008363899999949354
+    },
+    {
+      "seed": 0,
+      "budget": 100,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.3955471000003854,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008449499999642285
+    },
+    {
+      "seed": 1,
+      "budget": 100,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.4030600000000959,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008558199999697536
+    },
+    {
+      "seed": 2,
+      "budget": 100,
+      "cap": 192,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.4045780999999806,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008544100000108301
+    },
+    {
+      "seed": 0,
+      "budget": 10,
+      "cap": 48,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.02430370000001858,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.009539499999846157
+    },
+    {
+      "seed": 1,
+      "budget": 10,
+      "cap": 48,
+      "best_C": 1.0,
+      "refit_lr_seconds": 0.02504739999994854,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.008832100000290666
+    },
+    {
+      "seed": 2,
+      "budget": 10,
+      "cap": 48,
+      "best_C": 10.0,
+      "refit_lr_seconds": 0.05115650000016103,
+      "validation_replay_count": 1698,
+      "test_predict_seconds": 0.009351100000003498
+    }
+  ],
+  "test_posts_per_condition": 7532,
+  "prediction_count": 135576,
+  "predictions_sha256": "18dafdbc4f3df39a0b7c56df72444389c66c0470d742e06b99e02647ddc649ec"
+}

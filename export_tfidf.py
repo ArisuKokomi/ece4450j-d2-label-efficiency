@@ -81,7 +81,7 @@ def predict_texts(texts, key, vectorizer, classifier):
     return rows, {"test_transform_seconds": transform_seconds, "test_predict_seconds": predict_seconds}
 
 
-def verify_export(output, validation_dir, data_dir):
+def verify_export(output, validation_dir, data_dir, *, method="tfidf"):
     """Check frozen test outputs against IDs and text digests without using test labels."""
     report = json.loads((output / "run.json").read_text(encoding="utf-8"))
     lock_path = validation_dir / "lock.json"
@@ -103,7 +103,7 @@ def verify_export(output, validation_dir, data_dir):
     frame = pd.read_csv(path)
     if set(frame) != {"post_id", "method", "split", *KEYS, "text_sha256", "y_pred"}:
         raise ValueError("Unexpected held-out prediction columns.")
-    if not (frame["method"].eq("tfidf") & frame["split"].eq("test") & frame["y_pred"].isin(range(20))).all():
+    if not (frame["method"].eq(method) & frame["split"].eq("test") & frame["y_pred"].isin(range(20))).all():
         raise ValueError("Incorrect method, split or class in held-out predictions.")
     groups = frame.groupby(KEYS, dropna=False)
     if set(groups.groups) != CONDITIONS or len(frame) != report["prediction_count"]:
