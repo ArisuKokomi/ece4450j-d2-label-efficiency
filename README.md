@@ -77,20 +77,63 @@ Codex（GPT-6.2 Astra）协助实现并执行了本次联调及复核。组员�
 
 ## MiniLM 正式实验
 
-在实验环境完成 `python prepare_data.py` 后，依次运行下面的命令。MiniLM 和 TF-IDF 使用同一份数据清单和逻辑回归参数网格。首次运行需要获取固定版本的模型权重。缓存就绪后可加 `--offline` 复跑。
+### 验证结果
+
+冻结 MiniLM 与 TF-IDF 共用数据清单、抽样种子和逻辑回归参数网格。下表使用 192 token 的正文上限，每一档汇总种子 0、1、2 在同一验证集上的表现。标准差是三个种子分数的样本标准差。 [18 组逐条件结果](outputs/minilm_validation/conditions.csv)
+
+| 训练标注预算 | 训练标签数 | 验证 Macro-F1 均值 | 验证 Macro-F1 标准差 | 验证准确率均值 |
+| --- | ---: | ---: | ---: | ---: |
+| 5% | 481 | 0.605526 | 0.004871 | 62.66% |
+| 10% | 962 | 0.635614 | 0.001569 | 65.17% |
+| 25% | 2,404 | 0.672658 | 0.006173 | 68.75% |
+| 50% | 4,808 | 0.694198 | 0.006602 | 70.42% |
+| 100% | 9,616 | 0.711553 | 0.000000 | 72.26% |
+
+100% 档的三个种子使用同一批训练帖。固定 10% 标注预算（962 个标签）时，每个种子用相同的训练帖比较两种正文长度。按种子计算 192 减 48，再取平均，MiniLM 验证 Macro-F1 提升 **0.086194**。
+
+| 正文上限 | 验证 Macro-F1 均值 | 验证 Macro-F1 标准差 | 验证准确率均值 |
+| --- | ---: | ---: | ---: |
+| 48 token | 0.549421 | 0.004847 | 56.81% |
+| 192 token | 0.635614 | 0.001569 | 65.17% |
+
+正式运行使用 AMD Ryzen AI 7 H 350、4 个 CPU 线程和批量 32。下表记录首次编码用时，逻辑回归拟合和预测耗时另见运行记录。验证阶段对各训练条件所需的帖子去重后，再加上固定验证集进行编码，向量缓存在 `data/embeddings/formal/`。 [验证运行记录](outputs/minilm_validation/run.json) · [测试导出记录](outputs/minilm_test_predictions/run.json)
+
+| 正文上限 | 训练和验证编码篇数 | 首次编码用时 | 测试编码篇数 | 首次编码用时 |
+| --- | ---: | ---: | ---: | ---: |
+| 48 token | 4,325 | 29.02 秒 | 7,532 | 32.40 秒 |
+| 192 token | 11,314 | 272.87 秒 | 7,532 | 153.85 秒 |
+
+验证阶段已核验 18 组条件、30,564 条验证预测和 57,699 条训练成员记录。导出先复现锁定的验证预测，再生成 135,576 条测试盲预测。正式测试分数和节省标签量由统一评分计算，使用 TF-IDF 锁定的共同门槛 `0.6307808362002119`。 [参数锁](outputs/minilm_validation/lock.json) · [验证核验](outputs/minilm_validation/audit.json) · [测试盲预测](outputs/minilm_test_predictions/predictions.csv) · [导出核验](outputs/minilm_test_predictions/audit.json)
+
+### 在 PowerShell 中核验或复跑
+
+在仓库根目录激活已安装的实验环境。首次在此克隆中运行时，执行 `prepare_data.py` 恢复用于校验的正文文件。下方以课程环境 `ece4450j` 为例，按环境说明新装的组员可以改用 `conda activate ece4450j-d2`。
 
 ```powershell
-python run_minilm.py validate
+conda activate ece4450j
+python prepare_data.py
+```
+
+只核验随仓库提交的结果时，运行下面两条命令。核验读取已保存的预测和正文，复算验证指标并检查盲预测覆盖。
+
+```powershell
 python run_minilm.py verify-validation
-python run_minilm.py export --offline
 python run_minilm.py verify-export
 ```
 
-验证阶段每种长度只编码所需的训练帖子并集和验证集，192 token 对应 11,314 篇，48 token 对应 4,325 篇。向量缓存在 `data/embeddings/formal/`，按帖子 ID 取出各档训练向量。同一长度的多组实验复用向量，`run.json` 按长度保存实际编码耗时、帖子数、批量、线程和缓存命中情况。
+如需从头复跑，指定新的输出目录。首次训练允许下载固定版本的模型权重。验证运行成功后，同一缓存可供 `export --offline` 使用。
 
-`outputs/minilm_validation/` 的 `conditions.csv` 汇总 18 组验证分数和选中的 `C`，`train_inputs.csv` 和 `predictions.csv` 用于核对逐帖输入与分数。`lock.json` 记录每组选参、数据和文件摘要，并引用已定的 TF-IDF 共同门槛。
+```powershell
+$minilmValidationReplay = "outputs/replay_minilm_validation"
+$minilmTestReplay = "outputs/replay_minilm_test"
 
-导出阶段先复现锁定的验证预测，再对两种长度分别编码测试正文。`outputs/minilm_test_predictions/predictions.csv` 的字段与 TF-IDF 测试盲预测一致，可以交给评分流程。两个阶段分别保存编码与分类器耗时。现有输出目录受覆盖保护，可用 `--output-dir` 指定新的复跑目录。要导出一份验证复跑结果，可在 `export` 和 `verify-export` 中指定同一个 `--validation-dir`。
+python run_minilm.py validate --output-dir $minilmValidationReplay
+python run_minilm.py verify-validation --validation-dir $minilmValidationReplay
+python run_minilm.py export --offline --validation-dir $minilmValidationReplay --output-dir $minilmTestReplay
+python run_minilm.py verify-export --validation-dir $minilmValidationReplay --output-dir $minilmTestReplay
+```
+
+`--validation-dir` 指向导出和核验所用的验证结果及参数锁。已有输出目录受覆盖保护，再复跑时换一对目录名。如果需要重测首次编码，在 `validate` 和 `export` 中用 `--embedding-cache` 指向同一个新的空目录。
 
 ## 读取第一轮输入
 
