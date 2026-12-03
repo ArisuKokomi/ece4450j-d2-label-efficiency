@@ -1,4 +1,4 @@
-"""Frozen all-MiniLM-L6-v2 features shared across seeds and label budgets."""
+"""Frozen MiniLM features shared across seeds and label budgets."""
 
 import hashlib
 import json
@@ -18,13 +18,15 @@ from prepare_data import CAPS, MODEL, REVISION
 DIMENSION = 384
 
 
-def _encode_new(texts, *, cap, model_cache, batch_size, offline):
+def _encode_new(texts, *, cap, model_cache, batch_size, offline, model_name, model_revision):
     import torch
     from transformers import AutoModel, AutoTokenizer
 
-    options = dict(revision=REVISION, cache_dir=model_cache, local_files_only=offline, token=False)
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, use_fast=True, **options)
-    model = AutoModel.from_pretrained(MODEL, use_safetensors=True, **options)
+    options = dict(revision=model_revision, cache_dir=model_cache, local_files_only=offline, token=False)
+    tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=True, **options)
+    model = AutoModel.from_pretrained(model_name, use_safetensors=True, **options)
+    if model.config.hidden_size != DIMENSION:
+        raise ValueError(f"Expected a {DIMENSION}-dimensional MiniLM model, got {model.config.hidden_size}.")
     model.to(device="cpu", dtype=torch.float32).eval().requires_grad_(False)
     max_length = cap + tokenizer.num_special_tokens_to_add(pair=False)
     vectors = np.empty((len(texts), DIMENSION), dtype=np.float32)
@@ -53,7 +55,8 @@ def _encode_new(texts, *, cap, model_cache, batch_size, offline):
 
 
 def encode_inputs(texts: pd.Series, *, cap: int, cache_dir: Path, model_cache: Path,
-                  batch_size: int = 32, offline: bool = True) -> tuple[np.ndarray, dict]:
+                  batch_size: int = 32, offline: bool = True, model_name: str = MODEL,
+                  model_revision: str = REVISION) -> tuple[np.ndarray, dict]:
     """Return float32 unit vectors in input order and wall-clock encoding provenance.
 
     Cache identity includes the model and tokenizer revision, library versions,
@@ -68,7 +71,7 @@ def encode_inputs(texts: pd.Series, *, cap: int, cache_dir: Path, model_cache: P
         raise ValueError("MiniLM inputs must contain strings, including empty bodies.")
 
     config = {
-        "model": MODEL, "revision": REVISION, "cap": cap, "embedding_dim": DIMENSION,
+        "model": model_name, "revision": model_revision, "cap": cap, "embedding_dim": DIMENSION,
         "pooling": "attention_mask_mean_then_l2", "dtype": "float32", "device": "cpu",
         "versions": {lib: version(lib) for lib in ("torch", "transformers", "tokenizers")},
     }
@@ -104,7 +107,7 @@ def encode_inputs(texts: pd.Series, *, cap: int, cache_dir: Path, model_cache: P
         if missing:
             new_vectors, timing = _encode_new(
                 texts.iloc[missing].tolist(), cap=cap, model_cache=model_cache,
-                batch_size=batch_size, offline=offline,
+                batch_size=batch_size, offline=offline, model_name=model_name, model_revision=model_revision,
             )
             seconds = timing["encoding_seconds"]
             pass_id = db.execute("INSERT INTO encoding_passes(details) VALUES (?)",

@@ -2,6 +2,21 @@
 
 TF-IDF 和冻结 MiniLM 共用 `data/prepared/` 下的帖子、训练子集与正文前缀。第一次验证集联调用抽样种子 `0`、训练预算 `10`（百分数）、正文上限 `192`，对应 962 篇训练帖子和 1,698 篇验证帖子。
 
+## 项目目录
+
+| 分块 | 路径 | 用途 |
+| --- | --- | --- |
+| 课程材料与交接 | `IntroML-FinalProject.pdf`、`D2_Project_Proposal.docx`、`D2_Project_Handoff.md` | 收录课程要求、提案与组内分工，以及实验约定和交接记录。 |
+| 环境与数据 | `environment.yml`、`prepare_data.py`、`data/prepared/` | 定义依赖。准备脚本复现固定划分、抽样清单与 48／192 token 正文。 |
+| 共用模型实现 | `validation_models.py`、`minilm_features.py` | 实现 TF-IDF、逻辑回归训练与选参，以及 MiniLM 向量提取和缓存。 |
+| 正式实验入口 | `run_tfidf.py`、`export_tfidf.py`、`run_minilm.py` | 运行 TF-IDF 和 MiniLM L6 的验证、选参与测试盲预测。 |
+| 核验与首轮试跑 | `verify_tfidf.py`、`verify_validation.py`、`run_validation.py` | 复算已保存的结果，以及运行种子 0 的首轮基线检查。 |
+| 扩展实验 | `experiments/minilm_l12.py` | 固定 192 token，运行 L12 与 L6 的五档训练预算对照。 |
+| 实验产物 | `outputs/` | `*_validation/` 收录验证分数、逐帖预测、选参与核验记录。`*_test_predictions/` 收录正式测试盲预测。`validation_seed0_10pct_192/` 保存首轮试跑。 |
+| 本地缓存与 Git 规则 | `.cache/`、`data/embeddings/`、`.gitignore`、`.gitattributes` | 下载文件与向量缓存留在本地。Git 规则定义忽略范围与文件属性。 |
+
+已有命令仍从项目根目录运行，扩展实验的入口集中在 `experiments/`。
+
 ## 组员首次使用
 
 克隆仓库后，在含有本 README 的仓库根目录运行下列命令。Conda 环境 `ece4450j-d2` 固定了本次实验用到的 Python、压缩库及关键科学计算和模型库版本。已有课程环境的组员也可以继续使用已验证的 `ece4450j`。
@@ -108,6 +123,31 @@ Codex（GPT-6.2 Astra）协助实现并执行了本次联调及复核。组员�
 | 192 token | 11,314 | 272.87 秒 | 7,532 | 153.85 秒 |
 
 验证阶段已核验 18 组条件、30,564 条验证预测和 57,699 条训练成员记录。导出先复现锁定的验证预测，再生成 135,576 条测试盲预测。正式测试分数和节省标签量由统一评分计算，使用 TF-IDF 锁定的共同门槛 `0.6307808362002119`。 [参数锁](outputs/minilm_validation/lock.json) · [验证核验](outputs/minilm_validation/audit.json) · [测试盲预测](outputs/minilm_test_predictions/predictions.csv) · [导出核验](outputs/minilm_test_predictions/audit.json)
+
+### 固定 192 token 的 L6 与 L12 验证对照
+
+L12 使用 `sentence-transformers/all-MiniLM-L12-v2`，固定修订版 `a50ef00143b4d5391434df20ae11632588ac25be`。两款模型按相同的 192 token 正文、训练帖子名单和逻辑回归参数网格评估。每档在同一批 1,698 篇验证帖上汇总种子 0、1、2，共 15 个条件。表中的标准差是三个种子的样本标准差，差值为 L12 减 L6。
+
+| 训练标注预算 | 训练标签数 | L6 验证 Macro-F1 均值 ± 标准差 | L12 验证 Macro-F1 均值 ± 标准差 | Macro-F1 差值 | L6 验证准确率均值 | L12 验证准确率均值 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5% | 481 | 0.605526 ± 0.004871 | 0.610011 ± 0.008864 | +0.004485 | 62.66% | 63.00% |
+| 10% | 962 | 0.635614 ± 0.001569 | 0.638513 ± 0.005947 | +0.002899 | 65.17% | 65.39% |
+| 25% | 2,404 | 0.672658 ± 0.006173 | 0.674342 ± 0.002805 | +0.001685 | 68.75% | 69.00% |
+| 50% | 4,808 | 0.694198 ± 0.006602 | 0.697598 ± 0.001218 | +0.003400 | 70.42% | 70.97% |
+| 100% | 9,616 | 0.711553 ± 0.000000 | 0.712456 ± 0.000000 | +0.000903 | 72.26% | 72.38% |
+
+两次运行均记录为 AMD Ryzen AI 7 H 350 w/ Radeon 860M、4 个 CPU 线程、批量 32。对相同的 11,314 篇训练和验证帖首次编码，L6 用时 **272.87 秒**，L12 用时 **405.37 秒**。编码时间与分类器拟合时间分开记录。
+
+本节只报告验证结果。L12 的逐条件指标、运行配置、逐帖预测、选参和核验记录保存在独立目录。 [L6 逐条件结果](outputs/minilm_validation/conditions.csv) · [L12 逐条件结果](outputs/minilm_l12_validation/conditions.csv) · [L12 运行记录](outputs/minilm_l12_validation/run.json) · [L12 核验](outputs/minilm_l12_validation/audit.json)
+
+完成 `prepare_data.py` 后，从项目根目录执行。首次编码需要下载固定版本权重，`--verify-only` 使用已保存的结果复算指标。
+
+```powershell
+python -m experiments.minilm_l12 --output-dir outputs/replay_minilm_l12_validation
+python -m experiments.minilm_l12 --verify-only --output-dir outputs/replay_minilm_l12_validation
+```
+
+核验本节保存的结果时可省略 `--output-dir`。要重新测量首次编码用时，可给复跑命令配置新的 `--embedding-cache` 目录。
 
 ### 在 PowerShell 中核验或复跑
 
