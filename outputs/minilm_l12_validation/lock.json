@@ -1,0 +1,12 @@
+{
+  "method": "minilm_l12",
+  "model": "sentence-transformers/all-MiniLM-L12-v2",
+  "revision": "a50ef00143b4d5391434df20ae11632588ac25be",
+  "cap": 192,
+  "artifacts_sha256": {
+    "conditions.csv": "a366d6b00e89d24d035c307ebfb29c06b02acd552d7809aac636a13586d19112",
+    "predictions.csv": "022ab5eec609f7403ffe3c0e92de86201a480e519af5039142e63ff7a4bb8c89",
+    "run.json": "2b3b3eff2a795c6d946018463cdff43633ea48761c43d2f767c542f56feeed24",
+    "train_inputs.csv": "330c8969f85cd3668a71a9d142956c2af00c67230b9f47bf206154e75d6af3ca"
+  }
+}
