@@ -1,0 +1,956 @@
+{
+  "config": {
+    "method": "minilm",
+    "split": "validation",
+    "started_utc": "2026-11-25T08:05:37.527068+00:00",
+    "cpu": "AMD Ryzen AI 7 H 350 w/ Radeon 860M",
+    "cpu_threads": 4,
+    "batch_size": 32,
+    "versions": {
+      "numpy": "1.26.4",
+      "scipy": "1.15.3",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.6.1",
+      "torch": "2.6.0",
+      "transformers": "4.49.0",
+      "tokenizers": "0.21.4"
+    },
+    "finished_utc": "2026-11-25T08:10:57.763066+00:00"
+  },
+  "encoding_by_cap": {
+    "192": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "cap": 192,
+      "embedding_dim": 384,
+      "pooling": "attention_mask_mean_then_l2",
+      "dtype": "float32",
+      "device": "cpu",
+      "versions": {
+        "torch": "2.6.0",
+        "transformers": "4.49.0",
+        "tokenizers": "0.21.4"
+      },
+      "batch_size": 32,
+      "posts_requested": 11314,
+      "cache_hits": 0,
+      "posts_encoded": 11314,
+      "encoding_seconds": 272.8719808000001,
+      "original_encoding_passes": [
+        {
+          "model": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "cap": 192,
+          "embedding_dim": 384,
+          "pooling": "attention_mask_mean_then_l2",
+          "dtype": "float32",
+          "device": "cpu",
+          "versions": {
+            "torch": "2.6.0",
+            "transformers": "4.49.0",
+            "tokenizers": "0.21.4"
+          },
+          "encoding_seconds": 272.8719808000001,
+          "posts_encoded": 11314,
+          "batch_size": 32,
+          "torch_threads": 4,
+          "torch_interop_threads": 1,
+          "pass_id": 1,
+          "posts_used": 11314
+        }
+      ],
+      "cache_file": "minilm_192.sqlite3"
+    },
+    "48": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "cap": 48,
+      "embedding_dim": 384,
+      "pooling": "attention_mask_mean_then_l2",
+      "dtype": "float32",
+      "device": "cpu",
+      "versions": {
+        "torch": "2.6.0",
+        "transformers": "4.49.0",
+        "tokenizers": "0.21.4"
+      },
+      "batch_size": 32,
+      "posts_requested": 4325,
+      "cache_hits": 0,
+      "posts_encoded": 4325,
+      "encoding_seconds": 29.01517049999984,
+      "original_encoding_passes": [
+        {
+          "model": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "cap": 48,
+          "embedding_dim": 384,
+          "pooling": "attention_mask_mean_then_l2",
+          "dtype": "float32",
+          "device": "cpu",
+          "versions": {
+            "torch": "2.6.0",
+            "transformers": "4.49.0",
+            "tokenizers": "0.21.4"
+          },
+          "encoding_seconds": 29.01517049999984,
+          "posts_encoded": 4325,
+          "batch_size": 32,
+          "torch_threads": 4,
+          "torch_interop_threads": 1,
+          "pass_id": 1,
+          "posts_used": 4325
+        }
+      ],
+      "cache_file": "minilm_48.sqlite3"
+    }
+  },
+  "conditions": [
+    {
+      "seed": 0,
+      "budget": 5,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.6020106099368262,
+        "validation_accuracy": 0.6325088339222615,
+        "lr_grid_fit_seconds": 0.08120959999996558,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.5276223780993748,
+            "validation_accuracy": 0.585394581861013,
+            "n_iter": 5,
+            "fit_seconds": 0.01063320000002932
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6020106099368262,
+            "validation_accuracy": 0.6325088339222615,
+            "n_iter": 14,
+            "fit_seconds": 0.019684400000187452
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.598620909783647,
+            "validation_accuracy": 0.6154299175500589,
+            "n_iter": 35,
+            "fit_seconds": 0.050891999999748805
+          }
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "budget": 5,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 10.0,
+        "validation_macro_f1": 0.603481571497202,
+        "validation_accuracy": 0.6201413427561837,
+        "lr_grid_fit_seconds": 0.07679079999979876,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.5148875531087385,
+            "validation_accuracy": 0.5771495877502945,
+            "n_iter": 6,
+            "fit_seconds": 0.009595399999852816
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.5964956006035307,
+            "validation_accuracy": 0.624263839811543,
+            "n_iter": 14,
+            "fit_seconds": 0.02299219999986235
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.603481571497202,
+            "validation_accuracy": 0.6201413427561837,
+            "n_iter": 32,
+            "fit_seconds": 0.0442032000000836
+          }
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "budget": 5,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 10.0,
+        "validation_macro_f1": 0.611086900575404,
+        "validation_accuracy": 0.627208480565371,
+        "lr_grid_fit_seconds": 0.07122409999965384,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.5141345516784777,
+            "validation_accuracy": 0.5724381625441696,
+            "n_iter": 5,
+            "fit_seconds": 0.008683099999871047
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6070043639295108,
+            "validation_accuracy": 0.6354534746760895,
+            "n_iter": 13,
+            "fit_seconds": 0.01894899999979316
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.611086900575404,
+            "validation_accuracy": 0.627208480565371,
+            "n_iter": 34,
+            "fit_seconds": 0.04359199999998964
+          }
+        ]
+      }
+    },
+    {
+      "seed": 0,
+      "budget": 10,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.6346357036070653,
+        "validation_accuracy": 0.6595995288574794,
+        "lr_grid_fit_seconds": 0.12420639999936611,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.5599492943325691,
+            "validation_accuracy": 0.6224970553592462,
+            "n_iter": 6,
+            "fit_seconds": 0.012428499999714404
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6346357036070653,
+            "validation_accuracy": 0.6595995288574794,
+            "n_iter": 21,
+            "fit_seconds": 0.04214449999972203
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.63095965815129,
+            "validation_accuracy": 0.64075382803298,
+            "n_iter": 39,
+            "fit_seconds": 0.06963339999992968
+          }
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "budget": 10,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 10.0,
+        "validation_macro_f1": 0.6347826301728461,
+        "validation_accuracy": 0.6466431095406361,
+        "lr_grid_fit_seconds": 0.13201930000013817,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.5455467414434013,
+            "validation_accuracy": 0.6089517078916372,
+            "n_iter": 6,
+            "fit_seconds": 0.01380380000000514
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6328623828006432,
+            "validation_accuracy": 0.6584216725559482,
+            "n_iter": 20,
+            "fit_seconds": 0.041994700000032026
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.6347826301728461,
+            "validation_accuracy": 0.6466431095406361,
+            "n_iter": 44,
+            "fit_seconds": 0.07622080000010101
+          }
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "budget": 10,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 10.0,
+        "validation_macro_f1": 0.6374244138676874,
+        "validation_accuracy": 0.6489988221436984,
+        "lr_grid_fit_seconds": 0.13757489999989048,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.5556806489434707,
+            "validation_accuracy": 0.6124852767962309,
+            "n_iter": 6,
+            "fit_seconds": 0.013006500000301457
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6357796436880313,
+            "validation_accuracy": 0.660188457008245,
+            "n_iter": 21,
+            "fit_seconds": 0.043260299999928975
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.6374244138676874,
+            "validation_accuracy": 0.6489988221436984,
+            "n_iter": 45,
+            "fit_seconds": 0.08130809999966004
+          }
+        ]
+      }
+    },
+    {
+      "seed": 0,
+      "budget": 25,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.6762064324272244,
+        "validation_accuracy": 0.6914016489988222,
+        "lr_grid_fit_seconds": 0.3656066999997165,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6026052667914822,
+            "validation_accuracy": 0.6478209658421673,
+            "n_iter": 12,
+            "fit_seconds": 0.045812500000010914
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6762064324272244,
+            "validation_accuracy": 0.6914016489988222,
+            "n_iter": 27,
+            "fit_seconds": 0.08639249999987442
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.6705179062997637,
+            "validation_accuracy": 0.6778563015312132,
+            "n_iter": 73,
+            "fit_seconds": 0.23340169999983118
+          }
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "budget": 25,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.6655294766668581,
+        "validation_accuracy": 0.682567726737338,
+        "lr_grid_fit_seconds": 0.33528560000013385,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6183752534942504,
+            "validation_accuracy": 0.6590106007067138,
+            "n_iter": 12,
+            "fit_seconds": 0.04302929999994376
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6655294766668581,
+            "validation_accuracy": 0.682567726737338,
+            "n_iter": 33,
+            "fit_seconds": 0.11488060000010591
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.6585801235370969,
+            "validation_accuracy": 0.6690223792697291,
+            "n_iter": 59,
+            "fit_seconds": 0.17737570000008418
+          }
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "budget": 25,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.6762367370054455,
+        "validation_accuracy": 0.6884570082449941,
+        "lr_grid_fit_seconds": 0.3339962999993986,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6123081111699187,
+            "validation_accuracy": 0.6548881036513545,
+            "n_iter": 12,
+            "fit_seconds": 0.04391899999973248
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6762367370054455,
+            "validation_accuracy": 0.6884570082449941,
+            "n_iter": 27,
+            "fit_seconds": 0.0903227999997398
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.6636472586114922,
+            "validation_accuracy": 0.6731448763250883,
+            "n_iter": 64,
+            "fit_seconds": 0.19975449999992634
+          }
+        ]
+      }
+    },
+    {
+      "seed": 0,
+      "budget": 50,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.6985267637652278,
+        "validation_accuracy": 0.7073027090694936,
+        "lr_grid_fit_seconds": 0.7273340999995526,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6497611923149498,
+            "validation_accuracy": 0.6796230859835101,
+            "n_iter": 14,
+            "fit_seconds": 0.09554069999967396
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6985267637652278,
+            "validation_accuracy": 0.7073027090694936,
+            "n_iter": 33,
+            "fit_seconds": 0.18701160000000527
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.6871181691195163,
+            "validation_accuracy": 0.6943462897526502,
+            "n_iter": 83,
+            "fit_seconds": 0.44478179999987333
+          }
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "budget": 50,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 10.0,
+        "validation_macro_f1": 0.6865998899720072,
+        "validation_accuracy": 0.6943462897526502,
+        "lr_grid_fit_seconds": 0.7414625000005799,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6507165820838975,
+            "validation_accuracy": 0.6808009422850412,
+            "n_iter": 14,
+            "fit_seconds": 0.08889380000027813
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6855717740990521,
+            "validation_accuracy": 0.6984687868080094,
+            "n_iter": 36,
+            "fit_seconds": 0.20674890000009327
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.6865998899720072,
+            "validation_accuracy": 0.6943462897526502,
+            "n_iter": 87,
+            "fit_seconds": 0.4458198000002085
+          }
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "budget": 50,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.6974676288781934,
+        "validation_accuracy": 0.7108362779740872,
+        "lr_grid_fit_seconds": 0.7603313999993588,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6498700200819957,
+            "validation_accuracy": 0.6808009422850412,
+            "n_iter": 14,
+            "fit_seconds": 0.09298229999967589
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.6974676288781934,
+            "validation_accuracy": 0.7108362779740872,
+            "n_iter": 34,
+            "fit_seconds": 0.20500499999980093
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.6918778870212641,
+            "validation_accuracy": 0.7008244994110718,
+            "n_iter": 86,
+            "fit_seconds": 0.462344099999882
+          }
+        ]
+      }
+    },
+    {
+      "seed": 0,
+      "budget": 100,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.7115528287594435,
+        "validation_accuracy": 0.7226148409893993,
+        "lr_grid_fit_seconds": 2.033299100000022,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6699164597002074,
+            "validation_accuracy": 0.696113074204947,
+            "n_iter": 21,
+            "fit_seconds": 0.27700480000021344
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.7115528287594435,
+            "validation_accuracy": 0.7226148409893993,
+            "n_iter": 54,
+            "fit_seconds": 0.6181653999997252
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.7032729366694989,
+            "validation_accuracy": 0.7108362779740872,
+            "n_iter": 103,
+            "fit_seconds": 1.1381289000000834
+          }
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "budget": 100,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.7115528287594435,
+        "validation_accuracy": 0.7226148409893993,
+        "lr_grid_fit_seconds": 2.0446993000000475,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6699164597002074,
+            "validation_accuracy": 0.696113074204947,
+            "n_iter": 21,
+            "fit_seconds": 0.2795141000001422
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.7115528287594435,
+            "validation_accuracy": 0.7226148409893993,
+            "n_iter": 54,
+            "fit_seconds": 0.6311147000001256
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.7032729366694989,
+            "validation_accuracy": 0.7108362779740872,
+            "n_iter": 103,
+            "fit_seconds": 1.1340704999997797
+          }
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "budget": 100,
+      "cap": 192,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.7115528287594435,
+        "validation_accuracy": 0.7226148409893993,
+        "lr_grid_fit_seconds": 2.039085000000341,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.6699164597002074,
+            "validation_accuracy": 0.696113074204947,
+            "n_iter": 21,
+            "fit_seconds": 0.2759878000001663
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.7115528287594435,
+            "validation_accuracy": 0.7226148409893993,
+            "n_iter": 54,
+            "fit_seconds": 0.628972800000156
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.7032729366694989,
+            "validation_accuracy": 0.7108362779740872,
+            "n_iter": 103,
+            "fit_seconds": 1.1341244000000188
+          }
+        ]
+      }
+    },
+    {
+      "seed": 0,
+      "budget": 10,
+      "cap": 48,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.5531950661217009,
+        "validation_accuracy": 0.5736160188457008,
+        "lr_grid_fit_seconds": 0.1412731000000349,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.4887079306859123,
+            "validation_accuracy": 0.5471142520612485,
+            "n_iter": 6,
+            "fit_seconds": 0.011775999999827036
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.5531950661217009,
+            "validation_accuracy": 0.5736160188457008,
+            "n_iter": 21,
+            "fit_seconds": 0.0411300000000665
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.5479374184180772,
+            "validation_accuracy": 0.555359246171967,
+            "n_iter": 48,
+            "fit_seconds": 0.08836710000014136
+          }
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "budget": 10,
+      "cap": 48,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 1.0,
+        "validation_macro_f1": 0.5511125883159379,
+        "validation_accuracy": 0.5742049469964664,
+        "lr_grid_fit_seconds": 0.14142640000000029,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.4673228167402269,
+            "validation_accuracy": 0.5288574793875147,
+            "n_iter": 6,
+            "fit_seconds": 0.013135300000158168
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.5511125883159379,
+            "validation_accuracy": 0.5742049469964664,
+            "n_iter": 21,
+            "fit_seconds": 0.04136749999997846
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.5368954509480279,
+            "validation_accuracy": 0.5459363957597173,
+            "n_iter": 47,
+            "fit_seconds": 0.08692359999986365
+          }
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "budget": 10,
+      "cap": 48,
+      "logistic_regression": {
+        "config": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "fit_intercept": true,
+          "tol": 0.0001,
+          "max_iter": 1000,
+          "C_grid": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        },
+        "selection_rule": "Maximum validation Macro-F1, smallest C on an exact tie",
+        "selected_C": 10.0,
+        "validation_macro_f1": 0.5439544221174403,
+        "validation_accuracy": 0.5565371024734982,
+        "lr_grid_fit_seconds": 0.13138840000010532,
+        "grid": [
+          {
+            "C": 0.1,
+            "validation_macro_f1": 0.4871930133685899,
+            "validation_accuracy": 0.5394581861012956,
+            "n_iter": 6,
+            "fit_seconds": 0.012244399999872257
+          },
+          {
+            "C": 1.0,
+            "validation_macro_f1": 0.5438309484223176,
+            "validation_accuracy": 0.5671378091872792,
+            "n_iter": 16,
+            "fit_seconds": 0.03301390000024185
+          },
+          {
+            "C": 10.0,
+            "validation_macro_f1": 0.5439544221174403,
+            "validation_accuracy": 0.5565371024734982,
+            "n_iter": 48,
+            "fit_seconds": 0.08613009999999122
+          }
+        ]
+      }
+    }
+  ]
+}

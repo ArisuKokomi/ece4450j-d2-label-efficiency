@@ -22,13 +22,17 @@ python verify_tfidf.py
 
 两个实验共 18 个条件。192 token 覆盖五档训练预算和三个抽样种子，48 token 增加 10% 预算的三个种子。两个实验复用同一套 10%／192-token 预测。每个条件在 4 个 CPU 线程下运行，分别拟合训练子集的词表、IDF 和三组逻辑回归候选。验证集选出的 C 在 18 个条件下均为 10。两条方法共用的 `C_GRID` 和 `LR_OPTIONS` 定义在 [validation_models.py](validation_models.py)。
 
-| 192-token 训练预算 | 训练标签数 | 验证 Macro-F1 均值 | 三个种子的样本标准差 |
-| --- | ---: | ---: | ---: |
-| 5% | 481 | 0.444346 | 0.003861 |
-| 10% | 962 | 0.540795 | 0.008771 |
-| 25% | 2,404 | 0.630781 | 0.003158 |
-| 50% | 4,808 | 0.683818 | 0.001922 |
-| 100% | 9,616 | 0.732163 | 0.000000 |
+| 192-token 训练预算 | 训练标签数 | 验证 Macro-F1 均值 | 三个种子的样本标准差 | 验证准确率均值 |
+| --- | ---: | ---: | ---: | ---: |
+| 5% | 481 | 0.444346 | 0.003861 | 46.62% |
+| 10% | 962 | 0.540795 | 0.008771 | 55.85% |
+| 25% | 2,404 | 0.630781 | 0.003158 | 64.39% |
+| 50% | 4,808 | 0.683818 | 0.001922 | 69.36% |
+| 100% | 9,616 | 0.732163 | 0.000000 | 73.91% |
+
+验证准确率来自 `conditions.csv` 已保存的 `accuracy` 列，按种子 0、1、2 取算术平均。10%／48-token 条件的平均验证准确率为 **38.46%**。首轮试跑的 56.36% 对应 10%／192-token 的单个种子 0，正式表格的 55.85% 对应三个种子的平均。
+
+2026 年 12 月 3 日已完成两种方法的逐帖验证结果对齐。后续工作将检查正则化、截断和错误类型，并在同机复测计算开销。[审查记录与后续实验方案](D2_Project_Handoff.md#2026-年-12-月-3-日审查与后续方案)
 
 100% 档的三个种子选中了相同的全部训练帖子。25%／192-token 的三个验证 Macro-F1 分别为 0.629123、0.628798、0.634422，按完整精度锁定的共同门槛为 **0.6307808362002119**。最终评分时，用每种方法在各档的平均测试 Macro-F1 对照该门槛。10% 档的 48-token 平均验证 Macro-F1 为 0.373711，逐种子计算 192 减 48 后平均为 **+0.167083**。测试正文中有 5,946 / 7,532 篇（78.94%）在上限从 192 降至 48 时实际缩短。 [逐条件指标与耗时](outputs/tfidf_validation/conditions.csv) · [冻结参数和门槛](outputs/tfidf_validation/lock.json)
 
@@ -74,6 +78,66 @@ python run_validation.py --offline --output-dir outputs/replay_seed0_10pct_192
 基线检查可直接使用[验证指标](outputs/validation_seed0_10pct_192/metrics.json)、[配置及分项耗时](outputs/validation_seed0_10pct_192/run.json)、[逐帖预测](outputs/validation_seed0_10pct_192/predictions.csv)、[训练输入记录](outputs/validation_seed0_10pct_192/train_inputs.csv)和[独立核验结果](outputs/validation_seed0_10pct_192/audit.json)。
 
 Codex（GPT-6.2 Astra）协助实现并执行了本次联调及复核。组员可用上述命令复查结果，再按实际工作填写 AI 使用声明和个人贡献记录。
+
+## MiniLM 正式实验
+
+### 验证结果
+
+冻结 MiniLM 与 TF-IDF 共用数据清单、抽样种子和逻辑回归参数网格。下表使用 192 token 的正文上限，每一档汇总种子 0、1、2 在同一验证集上的表现。标准差是三个种子分数的样本标准差。 [18 组逐条件结果](outputs/minilm_validation/conditions.csv)
+
+| 训练标注预算 | 训练标签数 | 验证 Macro-F1 均值 | 验证 Macro-F1 标准差 | 验证准确率均值 |
+| --- | ---: | ---: | ---: | ---: |
+| 5% | 481 | 0.605526 | 0.004871 | 62.66% |
+| 10% | 962 | 0.635614 | 0.001569 | 65.17% |
+| 25% | 2,404 | 0.672658 | 0.006173 | 68.75% |
+| 50% | 4,808 | 0.694198 | 0.006602 | 70.42% |
+| 100% | 9,616 | 0.711553 | 0.000000 | 72.26% |
+
+100% 档的三个种子使用同一批训练帖。固定 10% 标注预算（962 个标签）时，每个种子用相同的训练帖比较两种正文长度。按种子计算 192 减 48，再取平均，MiniLM 验证 Macro-F1 提升 **0.086194**。
+
+| 正文上限 | 验证 Macro-F1 均值 | 验证 Macro-F1 标准差 | 验证准确率均值 |
+| --- | ---: | ---: | ---: |
+| 48 token | 0.549421 | 0.004847 | 56.81% |
+| 192 token | 0.635614 | 0.001569 | 65.17% |
+
+正式运行使用 AMD Ryzen AI 7 H 350、4 个 CPU 线程和批量 32。下表记录首次编码用时，逻辑回归拟合和预测耗时另见运行记录。验证阶段对各训练条件所需的帖子去重后，再加上固定验证集进行编码，向量缓存在 `data/embeddings/formal/`。 [验证运行记录](outputs/minilm_validation/run.json) · [测试导出记录](outputs/minilm_test_predictions/run.json)
+
+| 正文上限 | 训练和验证编码篇数 | 首次编码用时 | 测试编码篇数 | 首次编码用时 |
+| --- | ---: | ---: | ---: | ---: |
+| 48 token | 4,325 | 29.02 秒 | 7,532 | 32.40 秒 |
+| 192 token | 11,314 | 272.87 秒 | 7,532 | 153.85 秒 |
+
+验证阶段已核验 18 组条件、30,564 条验证预测和 57,699 条训练成员记录。导出先复现锁定的验证预测，再生成 135,576 条测试盲预测。正式测试分数和节省标签量由统一评分计算，使用 TF-IDF 锁定的共同门槛 `0.6307808362002119`。 [参数锁](outputs/minilm_validation/lock.json) · [验证核验](outputs/minilm_validation/audit.json) · [测试盲预测](outputs/minilm_test_predictions/predictions.csv) · [导出核验](outputs/minilm_test_predictions/audit.json)
+
+### 在 PowerShell 中核验或复跑
+
+在仓库根目录激活已安装的实验环境。首次在此克隆中运行时，执行 `prepare_data.py` 恢复用于校验的正文文件。下方以课程环境 `ece4450j` 为例，按环境说明新装的组员可以改用 `conda activate ece4450j-d2`。
+
+```powershell
+conda activate ece4450j
+python prepare_data.py
+```
+
+只核验随仓库提交的结果时，运行下面两条命令。核验读取已保存的预测和正文，复算验证指标并检查盲预测覆盖。
+
+```powershell
+python run_minilm.py verify-validation
+python run_minilm.py verify-export
+```
+
+如需从头复跑，指定新的输出目录。首次训练允许下载固定版本的模型权重。验证运行成功后，同一缓存可供 `export --offline` 使用。
+
+```powershell
+$minilmValidationReplay = "outputs/replay_minilm_validation"
+$minilmTestReplay = "outputs/replay_minilm_test"
+
+python run_minilm.py validate --output-dir $minilmValidationReplay
+python run_minilm.py verify-validation --validation-dir $minilmValidationReplay
+python run_minilm.py export --offline --validation-dir $minilmValidationReplay --output-dir $minilmTestReplay
+python run_minilm.py verify-export --validation-dir $minilmValidationReplay --output-dir $minilmTestReplay
+```
+
+`--validation-dir` 指向导出和核验所用的验证结果及参数锁。已有输出目录受覆盖保护，再复跑时换一对目录名。如果需要重测首次编码，在 `validate` 和 `export` 中用 `--embedding-cache` 指向同一个新的空目录。
 
 ## 读取第一轮输入
 

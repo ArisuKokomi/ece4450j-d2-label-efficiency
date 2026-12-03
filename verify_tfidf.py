@@ -123,9 +123,9 @@ def keyed_records(records, expected):
     return result
 
 
-def output_groups(path, split):
+def output_groups(path, split, *, method="tfidf"):
     frame = pd.read_csv(path, float_precision="round_trip")
-    require(frame["method"].eq("tfidf").all() and frame["split"].eq(split).all(),
+    require(frame["method"].eq(method).all() and frame["split"].eq(split).all(),
             f"Unexpected method or split in {path.name}.")
     groups = {key: rows for key, rows in frame.groupby(KEYS, dropna=False)}
     require(set(groups) == CONDITIONS, f"Unexpected condition coverage in {path.name}.")

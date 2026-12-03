@@ -1,0 +1,8 @@
+{
+  "method": "minilm",
+  "conditions_verified": 18,
+  "selected_C_verified": 18,
+  "predictions_verified": 30564,
+  "training_memberships_verified": 57699,
+  "target_macro_f1": 0.6307808362002119
+}
