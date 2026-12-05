@@ -1,0 +1,10 @@
+{
+  "experiment": "regularization_grid",
+  "split": "validation",
+  "conditions_verified": 12,
+  "grid_rows_verified": 72,
+  "predictions_verified": 20376,
+  "training_memberships_verified": 63468,
+  "tfidf_vocabularies_and_idfs_verified": 6,
+  "formal_original_grid_matches_verified": 36
+}

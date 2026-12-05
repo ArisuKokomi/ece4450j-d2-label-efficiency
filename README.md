@@ -11,7 +11,7 @@ TF-IDF 和冻结 MiniLM 共用 `data/prepared/` 下的帖子、训练子集与�
 | 共用模型实现 | `validation_models.py`、`minilm_features.py` | 实现 TF-IDF、逻辑回归训练与选参，以及 MiniLM 向量提取和缓存。 |
 | 正式实验入口 | `run_tfidf.py`、`export_tfidf.py`、`run_minilm.py` | 运行 TF-IDF 和 MiniLM L6 的验证、选参与测试盲预测。 |
 | 核验与首轮试跑 | `verify_tfidf.py`、`verify_validation.py`、`run_validation.py` | 复算已保存的结果，以及运行种子 0 的首轮基线检查。 |
-| 补充实验 | `experiments/` | L6 与 L12 的对照，以及 TF-IDF、MiniLM 和两者拼接的消融实验。 |
+| 补充实验 | `experiments/` | L6 与 L12 的对照、TF-IDF 与 MiniLM 拼接消融，以及扩展正则化 `C` 网格诊断（`regularization_grid.py`）。 |
 | 实验产物 | `outputs/` | `*_validation/` 收录验证分数、逐帖预测、选参与核验记录。`*_test_predictions/` 收录正式测试盲预测。`validation_seed0_10pct_192/` 保存首轮试跑。 |
 | 本地缓存与 Git 规则 | `.cache/`、`data/embeddings/`、`.gitignore`、`.gitattributes` | 下载文件与向量缓存留在本地。Git 规则定义忽略范围与文件属性。 |
 
@@ -195,6 +195,43 @@ MiniLM 给 LR 提供了内存升级、车辆维修这类较宽的语义线索。
 
 ```powershell
 python -m experiments.minilm_ablation --output outputs/replay_minilm_ablation.csv --case-id train/comp.sys.mac.hardware/51676
+```
+
+## 补充诊断 · 扩展正则化 C 网格
+
+正式协议中 TF-IDF 在全部 18 个条件均选中网格上界 `C=10`，MiniLM L6 也有 6/18 个条件选中 `C=10`。为检验 `C=10` 是否带来正则化范围限制，在 `10%`（962 篇）和 `100%`（9,616 篇）训练预算、192 token、种子 `0 / 1 / 2` 上固定两路特征与共享数据，将网格共同扩展至 `C = [0.01, 0.1, 1, 10, 100, 1000]`（其余 `LR_OPTIONS` 不变），同时记录训练集与验证集 Macro-F1 及 accuracy。正式参数锁和共同达标门槛保持不变。 [扩展网格脚本](experiments/regularization_grid.py) · [逐条件对照](outputs/regularization_grid_validation/conditions.csv) · [全网格记录](outputs/regularization_grid_validation/grid_results.csv)
+
+### 原网格与扩展网格最优对比（192 token，三种子均值）
+
+| 方法 | 训练预算 | 原网格选定 C | 扩展网格选定 C | 扩展后训练 Macro-F1 | 验证 Macro-F1 | 验证准确率 | 相对原网格 Macro-F1 变化 |
+| --- | ---: | --- | --- | ---: | ---: | ---: | ---: |
+| TF-IDF | 10% | 10 / 10 / 10 | 10 / 10 / 10 | 0.980745 | 0.540795 | 55.85% | 0.000000 |
+| TF-IDF | 100% | 10 / 10 / 10 | 10 / 10 / 10 | 0.976734 | 0.732163 | 73.91% | 0.000000 |
+| MiniLM L6 | 10% | 1 / 10 / 10 | 1 / 10 / 10 | 0.921669 | 0.635614 | 65.17% | 0.000000 |
+| MiniLM L6 | 100% | 1 / 1 / 1 | 1 / 1 / 1 | 0.762454 | 0.711553 | 72.26% | 0.000000 |
+
+### 逐 C 训练集与验证集 Macro-F1（三种子均值）
+
+| C | TF-IDF 10% (Train / Val) | TF-IDF 100% (Train / Val) | MiniLM L6 10% (Train / Val) | MiniLM L6 100% (Train / Val) |
+| ---: | :---: | :---: | :---: | :---: |
+| 0.01 | 0.2773 / 0.1435 | 0.5144 / 0.4332 | 0.5180 / 0.4429 | 0.5820 / 0.5765 |
+| 0.1 | 0.7424 / 0.3829 | 0.6754 / 0.5867 | 0.6447 / 0.5537 | 0.6845 / 0.6699 |
+| 1 | 0.9711 / 0.5015 | 0.9037 / 0.7239 | 0.8288 / **0.6344** | 0.7625 / **0.7116** |
+| 10 | 0.9807 / **0.5408** | 0.9767 / **0.7322** | 0.9788 / 0.6344 | 0.8270 / 0.7033 |
+| 100 | 0.9813 / 0.5320 | 0.9771 / 0.7309 | 0.9813 / 0.6197 | 0.8792 / 0.6887 |
+| 1000 | 0.9810 / 0.5215 | 0.9770 / 0.7261 | 0.9816 / 0.6131 | 0.9200 / 0.6383 |
+
+主要诊断结论：
+
+- **原网格上界 `C=10` 未限制任何条件的最优选择**：全部 12 个条件在扩展网格下选出的 `best_C` 与原网格完全一致（零条件选择 `C=100`、`C=1000` 或 `C=0.01`），验证集性能变化均为 `0`。
+- **继续放宽正则化只加重过拟合**：对 TF-IDF，当 `C` 增至 `100 / 1000` 时训练 Macro-F1 已在 ~0.98 附近饱和，而验证 Macro-F1 单调回落（10% 降至 `0.5320 / 0.5215`，100% 降至 `0.7309 / 0.7261`）；对 MiniLM L6，100% 预算下训练 Macro-F1 从 `0.7625` 攀升至 `0.9200`，验证 Macro-F1 却从 `0.7116` 跌至 `0.6383`。
+- **方法排序反转依然成立**：排除 `C` 范围受限后，100% 预算下 TF-IDF 领先 MiniLM L6 的现象（`0.7322` vs `0.7116`）仍稳定存在，说明瓶颈不在逻辑回归正则化区间，下一步应转向特征层消融（TF-IDF 的 `sublinear_tf` 与 `ngram_range=(1, 2)`）。
+
+12 个条件（72 条候选网格记录、20,376 条逐帖预测、6 组 TF-IDF 仅训练集词表与 IDF，以及与正式结果一致的 36 个原网格候选分数）均已通过独立核验。 [诊断参数锁](outputs/regularization_grid_validation/lock.json) · [核验结果](outputs/regularization_grid_validation/audit.json)
+
+```powershell
+python -m experiments.regularization_grid --verify-only
+python -m experiments.regularization_grid --offline --output-dir outputs/replay_regularization_grid
 ```
 
 ## 读取第一轮输入

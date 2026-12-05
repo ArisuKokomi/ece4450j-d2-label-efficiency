@@ -1,0 +1,156 @@
+{
+  "experiment": "regularization_grid",
+  "locked_utc": "2026-12-05T11:01:38.434393+00:00",
+  "shared_protocol": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "lr_config": {
+      "solver": "lbfgs",
+      "penalty": "l2",
+      "fit_intercept": true,
+      "tol": 0.0001,
+      "max_iter": 1000,
+      "C_grid": [
+        0.1,
+        1.0,
+        10.0
+      ]
+    },
+    "data_summary_sha256": "d552bdb8bedf1765bbc55b27f1e3173a9f7fcfffbbb740c5c9c3ab2d1246a2d0",
+    "tfidf_lock_sha256": "26cca762f1b0b8b1ef1671cc0cb5804d4453ed2fd3fe9ae68eb4d62ca3959901",
+    "target_macro_f1": 0.6307808362002119
+  },
+  "methods": [
+    "tfidf",
+    "minilm"
+  ],
+  "budgets": [
+    10,
+    100
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "cap": 192,
+  "original_C_grid": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "extended_C_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0
+  ],
+  "selection_rule": "Highest validation Macro-F1, smallest C on an exact tie",
+  "selection": [
+    {
+      "method": "tfidf",
+      "budget": 10,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "method": "tfidf",
+      "budget": 10,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "method": "tfidf",
+      "budget": 10,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "method": "tfidf",
+      "budget": 100,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "method": "tfidf",
+      "budget": 100,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "method": "tfidf",
+      "budget": 100,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "method": "minilm",
+      "budget": 10,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 1.0,
+      "extended_best_C": 1.0
+    },
+    {
+      "method": "minilm",
+      "budget": 10,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "method": "minilm",
+      "budget": 10,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "method": "minilm",
+      "budget": 100,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 1.0,
+      "extended_best_C": 1.0
+    },
+    {
+      "method": "minilm",
+      "budget": 100,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 1.0,
+      "extended_best_C": 1.0
+    },
+    {
+      "method": "minilm",
+      "budget": 100,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 1.0,
+      "extended_best_C": 1.0
+    }
+  ],
+  "artifacts_sha256": {
+    "grid_results.csv": "66a2d0f6e28915cfb4d23b0f9dcbe4e6411ad8f3848c83a67e3ca492ffc59e91",
+    "conditions.csv": "88790d1718d99ec7dd0845ec97f95c6596220ab476de63745787ad45dfc89f18",
+    "predictions.csv": "81d870033e49a0c4c0a735251e1713147de4483e68fb0258a9544e95e3b6d2b8",
+    "train_inputs.csv": "748311e3f4bf61f7448ff3abee3d226623162935bae054419d24d5bb02f64996",
+    "run.json": "1f914df28c0f99791d8434bf16f85196d7064b5d93ac87a665b37369b1009db5"
+  }
+}
