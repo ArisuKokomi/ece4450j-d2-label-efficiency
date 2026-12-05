@@ -1,0 +1,138 @@
+{
+  "method": "tfidf_minilm_l6",
+  "locked_utc": "2026-12-05T17:14:17.408105+00:00",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "lr_config": {
+    "solver": "lbfgs",
+    "penalty": "l2",
+    "fit_intercept": true,
+    "tol": 0.0001,
+    "max_iter": 1000,
+    "C_grid": [
+      0.1,
+      1.0,
+      10.0
+    ]
+  },
+  "data_summary_sha256": "d552bdb8bedf1765bbc55b27f1e3173a9f7fcfffbbb740c5c9c3ab2d1246a2d0",
+  "tfidf_lock_sha256": "26cca762f1b0b8b1ef1671cc0cb5804d4453ed2fd3fe9ae68eb4d62ca3959901",
+  "target_macro_f1": 0.6307808362002119,
+  "cap": 192,
+  "tfidf_config": {
+    "analyzer": "word",
+    "lowercase": true,
+    "token_pattern": "(?u)\\b\\w\\w+\\b",
+    "ngram_range": [
+      1,
+      1
+    ],
+    "min_df": 1,
+    "max_df": 1.0,
+    "max_features": null,
+    "stop_words": null,
+    "use_idf": true,
+    "smooth_idf": true,
+    "sublinear_tf": false,
+    "norm": "l2"
+  },
+  "selection_rule": "Highest validation Macro-F1, smallest C on an exact tie",
+  "selection": [
+    {
+      "seed": 0,
+      "budget": 5,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 1,
+      "budget": 5,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 2,
+      "budget": 5,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 0,
+      "budget": 10,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 1,
+      "budget": 10,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 2,
+      "budget": 10,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 0,
+      "budget": 25,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 1,
+      "budget": 25,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 2,
+      "budget": 25,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 0,
+      "budget": 50,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 1,
+      "budget": 50,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 2,
+      "budget": 50,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 0,
+      "budget": 100,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 1,
+      "budget": 100,
+      "cap": 192,
+      "best_C": 10.0
+    },
+    {
+      "seed": 2,
+      "budget": 100,
+      "cap": 192,
+      "best_C": 10.0
+    }
+  ],
+  "artifacts_sha256": {
+    "conditions.csv": "81869d81b0d9114ccbd448f5f9433adbe6449a8d1004070a62c306c7e59967b1",
+    "predictions.csv": "3c9c950a2ef6b7d8b6af88a2a019f002e5e0d1b07c53e05579df0d5d69169cbb",
+    "run.json": "4a4f2824cfc9d829242dcc2eb86bc56bed8757ffed2ddb3d91fdfeeec34ab6a5",
+    "train_inputs.csv": "d9902640ff6beab66ce4b0de9e9fe0e3075759146eb368f8ca94def708822390"
+  }
+}

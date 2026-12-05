@@ -1,0 +1,9 @@
+{
+  "experiment": "same_machine_timing",
+  "cpu": "AMD Ryzen 9 8945HX with Radeon Graphics",
+  "cpu_threads": 4,
+  "batch_size": 32,
+  "encoding_benchmarks_verified": 5,
+  "condition_timings_verified": 81,
+  "methods_verified": 5
+}

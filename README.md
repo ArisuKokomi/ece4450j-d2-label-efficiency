@@ -11,7 +11,7 @@ TF-IDF 和冻结 MiniLM 共用 `data/prepared/` 下的帖子、训练子集与�
 | 共用模型实现 | `validation_models.py`、`minilm_features.py` | 实现 TF-IDF、逻辑回归训练与选参，以及 MiniLM 向量提取和缓存。 |
 | 正式实验入口 | `run_tfidf.py`、`export_tfidf.py`、`run_minilm.py` | 运行 TF-IDF 和 MiniLM L6 的验证、选参与测试盲预测。 |
 | 核验与首轮试跑 | `verify_tfidf.py`、`verify_validation.py`、`run_validation.py` | 复算已保存的结果，以及运行种子 0 的首轮基线检查。 |
-| 补充实验 | `experiments/` | L6 与 L12 的对照、TF-IDF 与 MiniLM 拼接消融、扩展正则化 `C` 网格诊断（`regularization_grid.py`）及 TF-IDF 特征消融（`tfidf_feature_ablation.py`）。 |
+| 补充实验 | `experiments/` | L6 与 L12 的对照、拼接消融、扩展 `C` 网格（`regularization_grid.py`）、TF-IDF 特征消融（`tfidf_feature_ablation.py`）、方案 B 盲预测导出（`plan_b_candidates.py`）与同机计时（`same_machine_timing.py`）。 |
 | 实验产物 | `outputs/` | `*_validation/` 收录验证分数、逐帖预测、选参与核验记录。`*_test_predictions/` 收录正式测试盲预测。`validation_seed0_10pct_192/` 保存首轮试跑。 |
 | 本地缓存与 Git 规则 | `.cache/`、`data/embeddings/`、`.gitignore`、`.gitattributes` | 下载文件与向量缓存留在本地。Git 规则定义忽略范围与文件属性。 |
 
@@ -264,6 +264,57 @@ python -m experiments.regularization_grid --offline --output-dir outputs/replay_
 ```powershell
 python -m experiments.tfidf_feature_ablation --verify-only
 python -m experiments.tfidf_feature_ablation --output-dir outputs/replay_tfidf_feature_ablation
+```
+
+## 方案 B 扩展候选 · 验证锁定与测试盲预测
+
+为将验证集上有效的两项改进（`tfidf_sublinear` 与 `tfidf_minilm_l6` 拼接）纳入最终测试统一评估，在严格相同的 `192` token 正文、5 档预算 × 3 个种子（15 个条件）以及正式网格 `C = [0.1, 1, 10]` 下完成验证选参锁定，并按 Youchen Jiang 的统一盲预测格式（`post_id, method, split, budget, seed, cap, text_sha256, y_pred`，零测试标签接触）各导出 **112,980** 行测试预测。 [方案 B 入口脚本](experiments/plan_b_candidates.py)
+
+### 192-token 五档验证集汇总（三种子均值 ± 样本标准差）
+
+| 训练预算 | 标签数 | `tfidf_sublinear` 选定 C | `tfidf_sublinear` Macro-F1 ± 标准差 / 准确率 | `tfidf_minilm_l6` 选定 C | `tfidf_minilm_l6` Macro-F1 ± 标准差 / 准确率 |
+| ---: | ---: | --- | :---: | --- | :---: |
+| 5% | 481 | 10 / 10 / 10 | 0.462169 ± 0.005942 / 48.19% | 10 / 10 / 10 | 0.624452 ± 0.006132 / 64.57% |
+| 10% | 962 | 10 / 10 / 10 | 0.555989 ± 0.005113 / 57.42% | 10 / 10 / 10 | 0.665624 ± 0.001819 / 68.12% |
+| 25% | 2,404 | 10 / 10 / 10 | 0.644401 ± 0.007215 / 65.82% | 10 / 10 / 10 | 0.702684 ± 0.000252 / 71.44% |
+| 50% | 4,808 | 10 / 10 / 10 | 0.694054 ± 0.003904 / 70.42% | 10 / 10 / 10 | 0.739231 ± 0.006221 / 74.74% |
+| 100% | 9,616 | 10 / 10 / 10 | 0.736363 ± 0.000000 / 74.38% | 10 / 10 / 10 | **0.761061 ± 0.000000 / 76.80%** |
+
+两路候选的 15 组仅训练集词表与 IDF、25,470 条验证预测与 112,980 条测试盲预测已全部通过独立核验。产物：[sublinear 验证锁](outputs/tfidf_sublinear_validation/lock.json) · [sublinear 测试盲预测](outputs/tfidf_sublinear_test_predictions/predictions.csv) · [拼接验证锁](outputs/tfidf_minilm_l6_validation/lock.json) · [拼接测试盲预测](outputs/tfidf_minilm_l6_test_predictions/predictions.csv)
+
+```powershell
+python -m experiments.plan_b_candidates verify-all
+```
+
+## 同机计算开销复测
+
+由于正式 TF-IDF（Ryzen 9 8945HX）与正式 MiniLM（Ryzen AI 7 H 350）此前在不同 CPU 上记录耗时，本次在 **`AMD Ryzen 9 8945HX with Radeon Graphics`** 上统一固定 **4 个 CPU 线程**与 **批量 32**，使用隔离的临时空向量缓存复测所有方法的首次编码、缓存复用、TF-IDF 拟合转换、LR 网格拟合及测试推断耗时。 [同机计时脚本](experiments/same_machine_timing.py) · [方法总表](outputs/same_machine_timing/summary.csv) · [编码分项](outputs/same_machine_timing/encoding_timings.csv) · [逐条件明细](outputs/same_machine_timing/condition_timings.csv)
+
+### 首次编码 vs 向量缓存复用（单机 4 线程，批量 32）
+
+| 模型 | 长度上限 | 集合 | 编码篇数 | 首次编码用时 | 吞吐率（篇/秒） | 缓存复用墙钟 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| MiniLM L6 | 48 | `train_val` | 4,325 | 27.18 秒 | 159.1 | 0.048 秒 |
+| MiniLM L6 | 48 | `test` | 7,532 | 48.00 秒 | 156.9 | 0.071 秒 |
+| MiniLM L6 | 192 | `train_val` | 11,314 | 307.86 秒 | 36.8 | 0.087 秒 |
+| MiniLM L6 | 192 | `test` | 7,532 | 209.85 秒 | 35.9 | 0.073 秒 |
+| MiniLM L12 | 192 | `train_val` | 11,314 | **529.07 秒** | 21.4 | 0.098 秒 |
+
+### 同机全流程总耗时对照（秒）
+
+| 方法 | 条件数 | 首次编码（训练+验证 / 测试） | 验证特征处理 | LR 网格拟合 | 测试重训与推断 | 端到端验证合计 | 端到端全流程合计 |
+| --- | ---: | :---: | ---: | ---: | ---: | ---: | ---: |
+| `tfidf`（正式） | 18 | 0 / 0 | 3.33 | 66.34 | 46.52 | 69.67 | **116.19** |
+| `minilm`（L6 正式） | 18 | 335.04 / 257.84 | 0.00 | 10.28 | 3.64 | 345.32 | **606.80** |
+| `minilm_l12`（仅验证） | 15 | 529.07 / — | 0.00 | 9.55 | — | 538.62 | 538.62 |
+| `tfidf_sublinear`（方案 B） | 15 | 0 / 0 | 3.25 | 64.21 | 43.77 | 67.46 | **111.23** |
+| `tfidf_minilm_l6`（方案 B） | 15 | 307.86 / 209.85 | 4.14 | 97.75 | 63.12 | 409.75 | **682.72** |
+
+全套 5 组编码基准与 81 条逐条件计时均通过核验且验证 Macro-F1 与各自正式锁定结果逐项一致。 [计时参数锁](outputs/same_machine_timing/lock.json) · [核验结果](outputs/same_machine_timing/audit.json)
+
+```powershell
+python -m experiments.same_machine_timing --verify-only
+python -m experiments.same_machine_timing --offline --output-dir outputs/replay_same_machine_timing
 ```
 
 ## 读取第一轮输入

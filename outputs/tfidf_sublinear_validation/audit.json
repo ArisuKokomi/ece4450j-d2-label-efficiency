@@ -1,0 +1,11 @@
+{
+  "method": "tfidf_sublinear",
+  "split": "validation",
+  "cap": 192,
+  "conditions_verified": 15,
+  "selected_C_verified": 15,
+  "predictions_verified": 25470,
+  "training_memberships_verified": 54813,
+  "training_only_vocabularies_and_idfs_verified": 15,
+  "target_macro_f1": 0.6307808362002119
+}

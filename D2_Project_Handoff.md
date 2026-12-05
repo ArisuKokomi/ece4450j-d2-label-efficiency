@@ -126,4 +126,12 @@ TF-IDF 已有 validation accuracy，README 现已补齐汇总列。以下数值�
 - **阶段二（`sublinear_tf=True` 随预算扩展）**：在 `25%` 与 `100%` 预算下同样保持稳定正收益，验证 Macro-F1 分别由 `0.630781` 升至 `0.644401`（**+0.013620**，种子 0 净纠正 `38` 篇）和由 `0.732163` 升至 `0.736363`（**+0.004199**，种子 0 净纠正 `8` 篇）。
 - **核验情况**：21 个条件、126 条网格记录、35,658 条验证预测与 21 组训练子集词表/IDF 哈希全部独立核验通过，基线组与正式 TF-IDF 及步骤 1 结果逐项一致。详细分析见 [README.md](README.md#补充消融--tf-idf-特征消融次线性词频与双词组)。
 
+### 2026 年 12 月 6 日执行进展（方案 B 盲预测导出与同机计时完成）
+
+已完成方案 B 两个改进候选的验证锁定及盲预测导出（[experiments/plan_b_candidates.py](experiments/plan_b_candidates.py)）以及全项目同机计算开销复测（[experiments/same_machine_timing.py](experiments/same_machine_timing.py)）：
+
+- **方案 B 测试盲预测已就绪**：`tfidf_sublinear` 与 `tfidf_minilm_l6` 均按正式协议（192 token，5 档预算 × 3 种子，`C=[0.1, 1, 10]`）锁定验证选参（全部条件选中 `C=10`），分别输出 25,470 条验证预测与 112,980 条零泄露测试盲预测至 `outputs/tfidf_sublinear_{validation,test_predictions}/` 与 `outputs/tfidf_minilm_l6_{validation,test_predictions}/`，字段与主实验完全一致。
+- **同机计算成本对比已统一**：在 `AMD Ryzen 9 8945HX`、固定 4 线程与批量 32 下，从隔离空缓存复测全部首次编码与全流程耗时（[outputs/same_machine_timing/](outputs/same_machine_timing/)）。`tfidf` 端到端全流程总计 `116.19s`（`tfidf_sublinear` 为 `111.23s`），`minilm` L6 为 `606.80s`（192-token L12 仅训练+验证首次编码即达 `529.07s`，较 L6 慢 `1.72` 倍），`tfidf_minilm_l6` 为 `682.72s`。
+- **交接给 Youchen Jiang**：主实验两路（`outputs/tfidf_test_predictions/`、`outputs/minilm_test_predictions/`）及方案 B 两路（`outputs/tfidf_sublinear_test_predictions/`、`outputs/tfidf_minilm_l6_test_predictions/`）测试盲预测和同机计时汇总表已全部通过核验并在 `main` 齐备，可立即开展验证错例/长度分桶分析并统一连接测试标签评分。
+
 本次审查、验证结果复算及后续方案整理使用 Codex（GPT-6 Astra）辅助。组员需按实际完成的实验、审阅和分析更新贡献记录。

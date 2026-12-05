@@ -1,0 +1,8 @@
+{
+  "method": "tfidf_sublinear",
+  "conditions_verified": 15,
+  "test_posts_per_condition": 7532,
+  "predictions_verified": 112980,
+  "validation_lock_sha256": "6abc2a55eae0aa7faf398f1d8428fc1f0127b8be669d4c30eb40d615f72dc604",
+  "predictions_sha256": "9b86a6a291cec0617ac97cb34c672d815524264e84c3183d5ab063ab49598e9b"
+}

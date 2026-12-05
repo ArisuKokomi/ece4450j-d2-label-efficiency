@@ -1,0 +1,32 @@
+{
+  "experiment": "same_machine_timing",
+  "locked_utc": "2026-12-05T17:44:53.900115+00:00",
+  "shared_protocol": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "lr_config": {
+      "solver": "lbfgs",
+      "penalty": "l2",
+      "fit_intercept": true,
+      "tol": 0.0001,
+      "max_iter": 1000,
+      "C_grid": [
+        0.1,
+        1.0,
+        10.0
+      ]
+    },
+    "data_summary_sha256": "d552bdb8bedf1765bbc55b27f1e3173a9f7fcfffbbb740c5c9c3ab2d1246a2d0",
+    "tfidf_lock_sha256": "26cca762f1b0b8b1ef1671cc0cb5804d4453ed2fd3fe9ae68eb4d62ca3959901",
+    "target_macro_f1": 0.6307808362002119
+  },
+  "cpu": "AMD Ryzen 9 8945HX with Radeon Graphics",
+  "cpu_threads": 4,
+  "batch_size": 32,
+  "artifacts_sha256": {
+    "summary.csv": "35a39bea527e304643fac8d282186a94f8aafbec7b03b7efe974bd3ce6544232",
+    "encoding_timings.csv": "1ed4748a297a61517e36b7516f7e544bd5bfab208585be77cc5aa26f94ff180e",
+    "condition_timings.csv": "49a7193b1f7b2ad3f835606de5d946d942b13015b92bdc9258213014aa94973d",
+    "run.json": "f6bd718045764423205be9e3fcc686938d7d7f4c858faea8056b329d1298a51e"
+  }
+}
