@@ -1,0 +1,301 @@
+{
+  "experiment": "tfidf_feature_ablation",
+  "locked_utc": "2026-12-05T12:49:46.589501+00:00",
+  "shared_protocol": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "lr_config": {
+      "solver": "lbfgs",
+      "penalty": "l2",
+      "fit_intercept": true,
+      "tol": 0.0001,
+      "max_iter": 1000,
+      "C_grid": [
+        0.1,
+        1.0,
+        10.0
+      ]
+    },
+    "data_summary_sha256": "d552bdb8bedf1765bbc55b27f1e3173a9f7fcfffbbb740c5c9c3ab2d1246a2d0",
+    "tfidf_lock_sha256": "26cca762f1b0b8b1ef1671cc0cb5804d4453ed2fd3fe9ae68eb4d62ca3959901",
+    "target_macro_f1": 0.6307808362002119
+  },
+  "variants": {
+    "baseline": {
+      "analyzer": "word",
+      "lowercase": true,
+      "token_pattern": "(?u)\\b\\w\\w+\\b",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "min_df": 1,
+      "max_df": 1.0,
+      "max_features": null,
+      "stop_words": null,
+      "use_idf": true,
+      "smooth_idf": true,
+      "sublinear_tf": false,
+      "norm": "l2"
+    },
+    "sublinear_tf": {
+      "analyzer": "word",
+      "lowercase": true,
+      "token_pattern": "(?u)\\b\\w\\w+\\b",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "min_df": 1,
+      "max_df": 1.0,
+      "max_features": null,
+      "stop_words": null,
+      "use_idf": true,
+      "smooth_idf": true,
+      "sublinear_tf": true,
+      "norm": "l2"
+    },
+    "bigram": {
+      "analyzer": "word",
+      "lowercase": true,
+      "token_pattern": "(?u)\\b\\w\\w+\\b",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 1,
+      "max_df": 1.0,
+      "max_features": null,
+      "stop_words": null,
+      "use_idf": true,
+      "smooth_idf": true,
+      "sublinear_tf": false,
+      "norm": "l2"
+    }
+  },
+  "selected_variant": "sublinear_tf",
+  "cap": 192,
+  "stage1_budget": 10,
+  "stage2_budgets": [
+    25,
+    100
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "original_C_grid": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "extended_C_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0
+  ],
+  "selection_rule": "Highest validation Macro-F1, smallest C on an exact tie",
+  "selection": [
+    {
+      "stage": "stage1_10pct",
+      "variant": "baseline",
+      "budget": 10,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage1_10pct",
+      "variant": "baseline",
+      "budget": 10,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage1_10pct",
+      "variant": "baseline",
+      "budget": 10,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage1_10pct",
+      "variant": "sublinear_tf",
+      "budget": 10,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage1_10pct",
+      "variant": "sublinear_tf",
+      "budget": 10,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 100.0
+    },
+    {
+      "stage": "stage1_10pct",
+      "variant": "sublinear_tf",
+      "budget": 10,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage1_10pct",
+      "variant": "bigram",
+      "budget": 10,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage1_10pct",
+      "variant": "bigram",
+      "budget": 10,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage1_10pct",
+      "variant": "bigram",
+      "budget": 10,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 1000.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "baseline",
+      "budget": 25,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "baseline",
+      "budget": 25,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "baseline",
+      "budget": 25,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "sublinear_tf",
+      "budget": 25,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "sublinear_tf",
+      "budget": 25,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "sublinear_tf",
+      "budget": 25,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "baseline",
+      "budget": 100,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "baseline",
+      "budget": 100,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "baseline",
+      "budget": 100,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "sublinear_tf",
+      "budget": 100,
+      "seed": 0,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "sublinear_tf",
+      "budget": 100,
+      "seed": 1,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    },
+    {
+      "stage": "stage2_scaling",
+      "variant": "sublinear_tf",
+      "budget": 100,
+      "seed": 2,
+      "cap": 192,
+      "original_best_C": 10.0,
+      "extended_best_C": 10.0
+    }
+  ],
+  "artifacts_sha256": {
+    "grid_results.csv": "67ab0d57ee0a80cc9b66d93c7bde4f82a4b636319d7c1372cfb971b47e535020",
+    "conditions.csv": "135196f401f0516aaf3ec983991249173726d90fa6125eacaf7221203832bcf1",
+    "predictions.csv": "c38a4df34bb2da28abe81d4438feef3ed3cd5ae63783a4e62863b076f511cdc8",
+    "train_inputs.csv": "4df01ab530a762e74fb733cba83b43ce6cddf5c41cc6f581f834ad44d321fd71",
+    "error_analysis.json": "774409eaa67f06fea74cc3cc2ad33af3cf4aed7b05a60d399bd89c6402f779d9",
+    "run.json": "be4020fd3859070e0a2c5e9b6bf24a3752e51699a9fdf1b414463e7f40f35bd5"
+  }
+}

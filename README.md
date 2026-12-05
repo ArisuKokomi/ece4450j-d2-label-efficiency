@@ -11,7 +11,7 @@ TF-IDF 和冻结 MiniLM 共用 `data/prepared/` 下的帖子、训练子集与�
 | 共用模型实现 | `validation_models.py`、`minilm_features.py` | 实现 TF-IDF、逻辑回归训练与选参，以及 MiniLM 向量提取和缓存。 |
 | 正式实验入口 | `run_tfidf.py`、`export_tfidf.py`、`run_minilm.py` | 运行 TF-IDF 和 MiniLM L6 的验证、选参与测试盲预测。 |
 | 核验与首轮试跑 | `verify_tfidf.py`、`verify_validation.py`、`run_validation.py` | 复算已保存的结果，以及运行种子 0 的首轮基线检查。 |
-| 补充实验 | `experiments/` | L6 与 L12 的对照、TF-IDF 与 MiniLM 拼接消融，以及扩展正则化 `C` 网格诊断（`regularization_grid.py`）。 |
+| 补充实验 | `experiments/` | L6 与 L12 的对照、TF-IDF 与 MiniLM 拼接消融、扩展正则化 `C` 网格诊断（`regularization_grid.py`）及 TF-IDF 特征消融（`tfidf_feature_ablation.py`）。 |
 | 实验产物 | `outputs/` | `*_validation/` 收录验证分数、逐帖预测、选参与核验记录。`*_test_predictions/` 收录正式测试盲预测。`validation_seed0_10pct_192/` 保存首轮试跑。 |
 | 本地缓存与 Git 规则 | `.cache/`、`data/embeddings/`、`.gitignore`、`.gitattributes` | 下载文件与向量缓存留在本地。Git 规则定义忽略范围与文件属性。 |
 
@@ -232,6 +232,38 @@ python -m experiments.minilm_ablation --output outputs/replay_minilm_ablation.cs
 ```powershell
 python -m experiments.regularization_grid --verify-only
 python -m experiments.regularization_grid --offline --output-dir outputs/replay_regularization_grid
+```
+
+## 补充消融 · TF-IDF 特征消融（次线性词频与双词组）
+
+在排除正则化区间受限后，按方案第 2 步对 TF-IDF 做单因素特征消融（固定 `192` token 与扩展网格 `C = [0.01, 0.1, 1, 10, 100, 1000]`，仅拟合各自训练子集）。第一阶段在 `10%` 预算（962 篇，种子 `0 / 1 / 2`）分别对比基线（`sublinear_tf=False, ngram_range=(1, 1)`）、次线性词频（`sublinear_tf=True`）与双词组（`ngram_range=(1, 2)`）；第二阶段选出更优单因素改动 `sublinear_tf` 扩展到 `25%` 与 `100%` 预算观察随标注量变化的收益。 [消融脚本](experiments/tfidf_feature_ablation.py) · [逐条件结果](outputs/tfidf_feature_ablation/conditions.csv) · [全网格记录](outputs/tfidf_feature_ablation/grid_results.csv) · [错误与案例分析](outputs/tfidf_feature_ablation/error_analysis.json)
+
+### 阶段一：10% 预算单因素对照（192 token，三种子均值）
+
+| TF-IDF 配置 | 选定 C（0/1/2） | 平均词表大小 | 验证 Macro-F1 | 验证准确率 | 相对基线 F1 变化 | 平均纠正 / 新错 / 净增（篇） |
+| --- | --- | ---: | ---: | ---: | ---: | :---: |
+| `baseline` | 10 / 10 / 10 | 11,510 | 0.540795 | 55.85% | 0.000000 | — |
+| `sublinear_tf` | 10 / 100 / 10 | 11,510 | **0.556537** | **57.30%** | **+0.015742** | 64.0 / 39.3 / **+24.7** |
+| `bigram` | 10 / 10 / 1000 | 62,968 | 0.520894 | 53.63% | -0.019901 | 64.7 / 102.3 / -37.7 |
+
+### 阶段二：`sublinear_tf` 随标注预算的扩展表现（192 token，三种子均值）
+
+| 训练预算 | 基线词表 | 基线 Macro-F1 / 准确率 | `sublinear_tf` Macro-F1 / 准确率 | F1 提升 | 种子 0 纠正 / 新错 / 净增 | 正式 MiniLM L6 参考 F1 |
+| ---: | ---: | :---: | :---: | ---: | :---: | ---: |
+| 10%（962 篇） | 11,510 | 0.540795 / 55.85% | 0.556537 / 57.30% | **+0.015742** | 67 / 43 / +24 | 0.635614 |
+| 25%（2,404 篇） | 19,631 | 0.630781 / 64.39% | 0.644401 / 65.82% | **+0.013620** | 58 / 20 / +38 | 0.672658 |
+| 100%（9,616 篇） | 41,127 | 0.732163 / 73.91% | **0.736363 / 74.38%** | **+0.004199** | 34 / 26 / +8 | 0.711553 |
+
+主要消融结论与错误类型分析：
+
+- **为何 `sublinear_tf=True` 稳定有效**：不改变词表规模（零额外特征维度），将高频重复词频由线性计数 $tf$ 压缩为 $1 + \ln(tf)$，抑制单篇长帖中局部高频词对 L2 归一化向量的主导，让其他主题线索保留权重。10% 预算下在 `sci.crypt`（`+0.0348`）、`talk.politics.mideast`（`+0.0338`）、`rec.sport.hockey`（`+0.0335`）、`sci.med`（`+0.0321`）和 `comp.windows.x`（`+0.0290`）等主题提升最明显；例如种子 0 的 `train/sci.space/61217`（重复词高达 24 次）与 `train/rec.autos/103265` 均从错误预测被纠正。随标注增至 100%，单样本重复词波动被大样本统计平滑，增益自然收敛至 `+0.42` 个百分点，但仍在全量下将相对 MiniLM L6 的领先扩大到 `+2.48` 个百分点。
+- **为何 `ngram_range=(1, 2)` 在低标注下明显退化**：词表从 11,510 猛增 **5.5 倍**至 62,968 维，大量低频甚至仅现一次的二元词组（如 `ve got`、`it has` 等常见搭配）稀释了单核关键词权重并加剧 962 篇小样本下的过拟合（虽然在 `sci.space` 等个别类略有提升，但在 `soc.religion.christian` `-0.0776`、`rec.autos` `-0.0727` 等类大幅受损，种子 0 净错分 46 篇）。
+
+全部 21 个条件（126 条网格记录、35,658 条验证预测、21 组仅训练集词表与 IDF 哈希）已通过独立核验。 [消融参数锁](outputs/tfidf_feature_ablation/lock.json) · [核验结果](outputs/tfidf_feature_ablation/audit.json)
+
+```powershell
+python -m experiments.tfidf_feature_ablation --verify-only
+python -m experiments.tfidf_feature_ablation --output-dir outputs/replay_tfidf_feature_ablation
 ```
 
 ## 读取第一轮输入

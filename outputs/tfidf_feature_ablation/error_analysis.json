@@ -1,0 +1,499 @@
+{
+  "stage1_vs_baseline": {
+    "sublinear_tf": {
+      "budget": 10,
+      "per_seed": [
+        {
+          "seed": 0,
+          "corrected": 67,
+          "newly_wrong": 43,
+          "net_gain": 24
+        },
+        {
+          "seed": 1,
+          "corrected": 63,
+          "newly_wrong": 48,
+          "net_gain": 15
+        },
+        {
+          "seed": 2,
+          "corrected": 62,
+          "newly_wrong": 27,
+          "net_gain": 35
+        }
+      ],
+      "mean_corrected": 64.0,
+      "mean_newly_wrong": 39.333333333333336,
+      "mean_net_gain": 24.666666666666668,
+      "top_improved_topics": [
+        {
+          "label": 11,
+          "topic": "sci.crypt",
+          "mean_f1_delta": 0.0347797391432824
+        },
+        {
+          "label": 17,
+          "topic": "talk.politics.mideast",
+          "mean_f1_delta": 0.033751519952678145
+        },
+        {
+          "label": 10,
+          "topic": "rec.sport.hockey",
+          "mean_f1_delta": 0.033512462066455306
+        },
+        {
+          "label": 13,
+          "topic": "sci.med",
+          "mean_f1_delta": 0.032141606739166405
+        },
+        {
+          "label": 5,
+          "topic": "comp.windows.x",
+          "mean_f1_delta": 0.02902057089527521
+        }
+      ],
+      "top_degraded_topics": [
+        {
+          "label": 4,
+          "topic": "comp.sys.mac.hardware",
+          "mean_f1_delta": -0.009509733535795725
+        },
+        {
+          "label": 3,
+          "topic": "comp.sys.ibm.pc.hardware",
+          "mean_f1_delta": -0.002414055977057387
+        },
+        {
+          "label": 6,
+          "topic": "misc.forsale",
+          "mean_f1_delta": 0.00028365521896833723
+        },
+        {
+          "label": 19,
+          "topic": "talk.religion.misc",
+          "mean_f1_delta": 0.0017792841322253016
+        },
+        {
+          "label": 15,
+          "topic": "soc.religion.christian",
+          "mean_f1_delta": 0.0024072991355006033
+        }
+      ],
+      "seed0_top_improved_confusions": [
+        {
+          "true_topic": "comp.windows.x",
+          "baseline_pred_topic": "comp.os.ms-windows.misc",
+          "net_corrected": 2
+        },
+        {
+          "true_topic": "rec.autos",
+          "baseline_pred_topic": "rec.motorcycles",
+          "net_corrected": 2
+        },
+        {
+          "true_topic": "rec.sport.hockey",
+          "baseline_pred_topic": "rec.sport.baseball",
+          "net_corrected": 2
+        },
+        {
+          "true_topic": "sci.electronics",
+          "baseline_pred_topic": "comp.graphics",
+          "net_corrected": 2
+        },
+        {
+          "true_topic": "sci.med",
+          "baseline_pred_topic": "soc.religion.christian",
+          "net_corrected": 2
+        },
+        {
+          "true_topic": "soc.religion.christian",
+          "baseline_pred_topic": "alt.atheism",
+          "net_corrected": 2
+        }
+      ],
+      "seed0_representative_corrected": [
+        {
+          "post_id": "train/sci.space/61217",
+          "true_topic": "sci.space",
+          "baseline_pred": "soc.religion.christian",
+          "variant_pred": "sci.space",
+          "max_raw_tf": 24,
+          "top_repeated_token": "the",
+          "body_excerpt": "Several people have enquired about the availability of the book about the Great 72\" reflector built at Birr Castle, Ireland in 1845 which remained the largest in the world until the the start of the 20th century.  \"The Astronomy of Birr Cas"
+        },
+        {
+          "post_id": "train/rec.autos/102766",
+          "true_topic": "rec.autos",
+          "baseline_pred": "talk.politics.mideast",
+          "variant_pred": "rec.autos",
+          "max_raw_tf": 16,
+          "top_repeated_token": "the",
+          "body_excerpt": "I saw an interesting product in NY Auto Show, and would like to  hear your comments.  MILITECH(tm) is yet another oil additive. But the demonstration of this product really impressive, if it didn't cheat.  The setup of the demo is fairly si"
+        },
+        {
+          "post_id": "train/sci.med/58976",
+          "true_topic": "sci.med",
+          "baseline_pred": "rec.sport.baseball",
+          "variant_pred": "sci.med",
+          "max_raw_tf": 16,
+          "top_repeated_token": "the",
+          "body_excerpt": "A bit more than a year ago, a hernia in my right groin was discovered.  It had produced a dull pain in that area.  The hernia was repaired using the least intrusive (orthoscopic?) method and a \"plug and patch\".  The doctor considered the pr"
+        },
+        {
+          "post_id": "train/rec.autos/103265",
+          "true_topic": "rec.autos",
+          "baseline_pred": "rec.motorcycles",
+          "variant_pred": "rec.autos",
+          "max_raw_tf": 13,
+          "top_repeated_token": "the",
+          "body_excerpt": "I've got an 89 GT.  It has the smoked taillight assembly.  I think this is where the water is getting in.  When I first got it (had it for a month), one of the rear taillights fogged up with moisture.  I took it in to the dealer and they re"
+        },
+        {
+          "post_id": "train/sci.med/59206",
+          "true_topic": "sci.med",
+          "baseline_pred": "soc.religion.christian",
+          "variant_pred": "sci.med",
+          "max_raw_tf": 11,
+          "top_repeated_token": "the",
+          "body_excerpt": "But it is quite a leap in logic to observe one situation where anecdotal evidence led nowhere and therefore conclude that anecdotal evidence will NEVER lead anywhere.  I'm sure somebody here can provide an example where anecdotal evidence ("
+        }
+      ],
+      "seed0_representative_newly_wrong": [
+        {
+          "post_id": "train/alt.atheism/51303",
+          "true_topic": "alt.atheism",
+          "baseline_pred": "alt.atheism",
+          "variant_pred": "soc.religion.christian",
+          "max_raw_tf": 8,
+          "top_repeated_token": "the",
+          "body_excerpt": "But of course YOUR version of YOUR position has been included in the Charley Challenges, so your claim above is a flat-out lie.  Further, only last week you claimed that you \"might not\" answer the Challenges because you were turned off by \""
+        },
+        {
+          "post_id": "train/alt.atheism/53210",
+          "true_topic": "alt.atheism",
+          "baseline_pred": "alt.atheism",
+          "variant_pred": "soc.religion.christian",
+          "max_raw_tf": 6,
+          "top_repeated_token": "the",
+          "body_excerpt": "Worse?  Maybe not, but it is definately a violation of the rules the US govt. supposedly follows.  Maybe the others should be changed to?  But I'm not personally as concerned about the anthem since I don't come across it in daily nearly una"
+        },
+        {
+          "post_id": "train/alt.atheism/53267",
+          "true_topic": "alt.atheism",
+          "baseline_pred": "alt.atheism",
+          "variant_pred": "soc.religion.christian",
+          "max_raw_tf": 7,
+          "top_repeated_token": "atheism",
+          "body_excerpt": "Correction: _hard_ atheism is a faith.    Get a grip, man.  The Stalin example was brought up not as an indictment of atheism, but merely as another example of how people will kill others under any name that's fit for the occasion.    So ha"
+        }
+      ]
+    },
+    "bigram": {
+      "budget": 10,
+      "per_seed": [
+        {
+          "seed": 0,
+          "corrected": 61,
+          "newly_wrong": 107,
+          "net_gain": -46
+        },
+        {
+          "seed": 1,
+          "corrected": 50,
+          "newly_wrong": 100,
+          "net_gain": -50
+        },
+        {
+          "seed": 2,
+          "corrected": 83,
+          "newly_wrong": 100,
+          "net_gain": -17
+        }
+      ],
+      "mean_corrected": 64.66666666666667,
+      "mean_newly_wrong": 102.33333333333333,
+      "mean_net_gain": -37.666666666666664,
+      "top_improved_topics": [
+        {
+          "label": 14,
+          "topic": "sci.space",
+          "mean_f1_delta": 0.01717282386140297
+        },
+        {
+          "label": 6,
+          "topic": "misc.forsale",
+          "mean_f1_delta": 0.016110860421464517
+        },
+        {
+          "label": 12,
+          "topic": "sci.electronics",
+          "mean_f1_delta": 0.013931104763774812
+        },
+        {
+          "label": 5,
+          "topic": "comp.windows.x",
+          "mean_f1_delta": 0.007278303553441057
+        },
+        {
+          "label": 17,
+          "topic": "talk.politics.mideast",
+          "mean_f1_delta": -0.006431560575206959
+        }
+      ],
+      "top_degraded_topics": [
+        {
+          "label": 15,
+          "topic": "soc.religion.christian",
+          "mean_f1_delta": -0.0776319247786203
+        },
+        {
+          "label": 7,
+          "topic": "rec.autos",
+          "mean_f1_delta": -0.07265751551267309
+        },
+        {
+          "label": 13,
+          "topic": "sci.med",
+          "mean_f1_delta": -0.047152417621098265
+        },
+        {
+          "label": 19,
+          "topic": "talk.religion.misc",
+          "mean_f1_delta": -0.03812204190402189
+        },
+        {
+          "label": 4,
+          "topic": "comp.sys.mac.hardware",
+          "mean_f1_delta": -0.035819661321691086
+        }
+      ],
+      "seed0_top_improved_confusions": [
+        {
+          "true_topic": "soc.religion.christian",
+          "baseline_pred_topic": "alt.atheism",
+          "net_corrected": 4
+        },
+        {
+          "true_topic": "comp.windows.x",
+          "baseline_pred_topic": "comp.os.ms-windows.misc",
+          "net_corrected": 3
+        },
+        {
+          "true_topic": "misc.forsale",
+          "baseline_pred_topic": "sci.electronics",
+          "net_corrected": 2
+        },
+        {
+          "true_topic": "sci.electronics",
+          "baseline_pred_topic": "rec.sport.baseball",
+          "net_corrected": 2
+        },
+        {
+          "true_topic": "comp.graphics",
+          "baseline_pred_topic": "rec.motorcycles",
+          "net_corrected": 1
+        },
+        {
+          "true_topic": "comp.os.ms-windows.misc",
+          "baseline_pred_topic": "comp.sys.ibm.pc.hardware",
+          "net_corrected": 1
+        }
+      ],
+      "seed0_representative_corrected": [
+        {
+          "post_id": "train/rec.autos/103265",
+          "true_topic": "rec.autos",
+          "baseline_pred": "rec.motorcycles",
+          "variant_pred": "rec.autos",
+          "matched_train_bigrams_count": 74,
+          "sample_matched_bigrams": [
+            "ve got",
+            "got an",
+            "it has",
+            "has the",
+            "think this",
+            "this is",
+            "is where",
+            "where the"
+          ],
+          "body_excerpt": "I've got an 89 GT.  It has the smoked taillight assembly.  I think this is where the water is getting in.  When I first got it (had it for a month), one of the rear taillights fogged up with moisture.  I took it in to the dealer and they re"
+        },
+        {
+          "post_id": "train/soc.religion.christian/20626",
+          "true_topic": "soc.religion.christian",
+          "baseline_pred": "talk.politics.mideast",
+          "variant_pred": "soc.religion.christian",
+          "matched_train_bigrams_count": 58,
+          "sample_matched_bigrams": [
+            "agree with",
+            "waste of",
+            "of time",
+            "time and",
+            "and we",
+            "forget that",
+            "truth is",
+            "is in"
+          ],
+          "body_excerpt": "I agree with Carol here.  Determining absolutes is, practically speaking, a waste of time.  And we easily forget that relative truth is, in fact relative.  For example, I recently was asking some children the question \"What temperature does"
+        },
+        {
+          "post_id": "train/misc.forsale/75999",
+          "true_topic": "misc.forsale",
+          "baseline_pred": "comp.os.ms-windows.misc",
+          "variant_pred": "misc.forsale",
+          "matched_train_bigrams_count": 57,
+          "sample_matched_bigrams": [
+            "company called",
+            "they sent",
+            "months ago",
+            "ago and",
+            "asked me",
+            "me to",
+            "to buy",
+            "in order"
+          ],
+          "body_excerpt": "I participated a promotion by a company called Visual Images.  They sent me a award certificate three months ago and asked  me to buy their promotion package in order to receive the major award. They mislabled my address and I did not recei"
+        },
+        {
+          "post_id": "train/soc.religion.christian/20870",
+          "true_topic": "soc.religion.christian",
+          "baseline_pred": "rec.autos",
+          "variant_pred": "soc.religion.christian",
+          "matched_train_bigrams_count": 57,
+          "sample_matched_bigrams": [
+            "like to",
+            "to thank",
+            "and every",
+            "every person",
+            "person who",
+            "one read",
+            "and thought",
+            "thought about"
+          ],
+          "body_excerpt": "Hello, I'm back..  I would first like to thank each and every person who sent me a response (be it a positive or negative one). I read EVERY letter and thought about  each one!!   I got all sorts of responses, from \"marry her\" to \"have noth"
+        },
+        {
+          "post_id": "train/soc.religion.christian/20560",
+          "true_topic": "soc.religion.christian",
+          "baseline_pred": "alt.atheism",
+          "variant_pred": "soc.religion.christian",
+          "matched_train_bigrams_count": 56,
+          "sample_matched_bigrams": [
+            "stuff deleted",
+            "deleted for",
+            "starting point",
+            "point is",
+            "is wrong",
+            "is not",
+            "not based",
+            "based on"
+          ],
+          "body_excerpt": "[stuff deleted for brevity]   Your very starting point is wrong.  Christianity is not based on following a moral standard.  \"For it is by grace you have been saved, through faith... NOT BY WORKS so that no man may boast.\"  (Eph. 2:7-8)  You"
+        }
+      ],
+      "seed0_representative_newly_wrong": [
+        {
+          "post_id": "train/alt.atheism/51173",
+          "true_topic": "alt.atheism",
+          "baseline_pred": "alt.atheism",
+          "variant_pred": "talk.politics.misc",
+          "matched_train_bigrams_count": 50,
+          "sample_matched_bigrams": [
+            "that your",
+            "it would",
+            "would be",
+            "be better",
+            "for the",
+            "the children",
+            "if the",
+            "the mother"
+          ],
+          "body_excerpt": ") )That's your mistake.  It would be better for the children if the mother )raised the child. ) )One thing that relates is among Navy men that get tatoos that say \"Mom\", )because of the love of their mom.  It makes for more virile men. )Com"
+        },
+        {
+          "post_id": "train/alt.atheism/51181",
+          "true_topic": "alt.atheism",
+          "baseline_pred": "alt.atheism",
+          "variant_pred": "soc.religion.christian",
+          "matched_train_bigrams_count": 11,
+          "sample_matched_bigrams": [
+            "do have",
+            "have to",
+            "to just",
+            "that it",
+            "it makes",
+            "very little",
+            "sense to",
+            "to be"
+          ],
+          "body_excerpt": "No, do I have to?    I'm just commenting that it makes very little sense to consider everything we inherit to be the default.  Seen any steam trains recently?"
+        },
+        {
+          "post_id": "train/alt.atheism/51215",
+          "true_topic": "alt.atheism",
+          "baseline_pred": "alt.atheism",
+          "variant_pred": "talk.religion.misc",
+          "matched_train_bigrams_count": 20,
+          "sample_matched_bigrams": [
+            "rather be",
+            "be at",
+            "of being",
+            "killed by",
+            "though do",
+            "agree with",
+            "with the",
+            "that the"
+          ],
+          "body_excerpt": "I would rather be at a higher risk of being killed than actually killed by                               ^^^^                      ^^^^^^^^ mistake.  Though I do agree with the concept that the type D and E murderers are a massive waste of "
+        }
+      ]
+    }
+  },
+  "budget_scaling_selected_variant": {
+    "10": {
+      "budget": 10,
+      "selected_variant": "sublinear_tf",
+      "baseline_mean_val_macro_f1": 0.540794515229464,
+      "variant_mean_val_macro_f1": 0.556536678485915,
+      "delta_val_macro_f1": 0.01574216325645106,
+      "baseline_mean_val_accuracy": 0.5585001963093835,
+      "variant_mean_val_accuracy": 0.5730270906949352,
+      "delta_val_accuracy": 0.014526894385551659,
+      "baseline_mean_vocab": 11509.666666666666,
+      "variant_mean_vocab": 11509.666666666666,
+      "seed0_corrected": 67,
+      "seed0_newly_wrong": 43,
+      "seed0_net_gain": 24
+    },
+    "25": {
+      "budget": 25,
+      "selected_variant": "sublinear_tf",
+      "baseline_mean_val_macro_f1": 0.630780836200212,
+      "variant_mean_val_macro_f1": 0.6444010711827995,
+      "delta_val_macro_f1": 0.013620234982587576,
+      "baseline_mean_val_accuracy": 0.6438947781703965,
+      "variant_mean_val_accuracy": 0.6582253631723597,
+      "delta_val_accuracy": 0.014330585001963159,
+      "baseline_mean_vocab": 19630.666666666668,
+      "variant_mean_vocab": 19630.666666666668,
+      "seed0_corrected": 58,
+      "seed0_newly_wrong": 20,
+      "seed0_net_gain": 38
+    },
+    "100": {
+      "budget": 100,
+      "selected_variant": "sublinear_tf",
+      "baseline_mean_val_macro_f1": 0.7321632195194184,
+      "variant_mean_val_macro_f1": 0.7363626966260216,
+      "delta_val_macro_f1": 0.004199477106603178,
+      "baseline_mean_val_accuracy": 0.7391048292108363,
+      "variant_mean_val_accuracy": 0.7438162544169611,
+      "delta_val_accuracy": 0.004711425206124775,
+      "baseline_mean_vocab": 41127.0,
+      "variant_mean_vocab": 41127.0,
+      "seed0_corrected": 34,
+      "seed0_newly_wrong": 26,
+      "seed0_net_gain": 8
+    }
+  }
+}

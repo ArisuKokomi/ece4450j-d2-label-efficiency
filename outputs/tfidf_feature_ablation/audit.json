@@ -1,0 +1,10 @@
+{
+  "experiment": "tfidf_feature_ablation",
+  "split": "validation",
+  "selected_variant": "sublinear_tf",
+  "conditions_verified": 21,
+  "grid_rows_verified": 126,
+  "predictions_verified": 35658,
+  "training_memberships_verified": 80778,
+  "training_only_vocabularies_and_idfs_verified": 21
+}
