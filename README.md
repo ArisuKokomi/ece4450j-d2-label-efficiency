@@ -11,7 +11,7 @@ TF-IDF 和冻结 MiniLM 共用 `data/prepared/` 下的帖子、训练子集与�
 | 共用模型实现 | `validation_models.py`、`minilm_features.py` | 实现 TF-IDF、逻辑回归训练与选参，以及 MiniLM 向量提取和缓存。 |
 | 正式实验入口 | `run_tfidf.py`、`export_tfidf.py`、`run_minilm.py` | 运行 TF-IDF 和 MiniLM L6 的验证、选参与测试盲预测。 |
 | 核验与首轮试跑 | `verify_tfidf.py`、`verify_validation.py`、`run_validation.py` | 复算已保存的结果，以及运行种子 0 的首轮基线检查。 |
-| 扩展实验 | `experiments/minilm_l12.py` | 固定 192 token，运行 L12 与 L6 的五档训练预算对照。 |
+| 补充实验 | `experiments/` | L6 与 L12 的对照，以及 TF-IDF、MiniLM 和两者拼接的消融实验。 |
 | 实验产物 | `outputs/` | `*_validation/` 收录验证分数、逐帖预测、选参与核验记录。`*_test_predictions/` 收录正式测试盲预测。`validation_seed0_10pct_192/` 保存首轮试跑。 |
 | 本地缓存与 Git 规则 | `.cache/`、`data/embeddings/`、`.gitignore`、`.gitattributes` | 下载文件与向量缓存留在本地。Git 规则定义忽略范围与文件属性。 |
 
@@ -96,37 +96,27 @@ Codex（GPT-6.2 Astra）协助实现并执行了本次联调及复核。组员�
 
 ## MiniLM 正式实验
 
+### 逻辑回归参数
+
+正式 TF-IDF、MiniLM L6 和 MiniLM L12 都试 `C = [0.1, 1, 10]`，每组按验证 Macro-F1 选最高分，同分取较小的 `C`。`C` 越大，L2 正则化越弱。
+
+三种方法的其他 LR 设置相同，使用 `solver=lbfgs`、`penalty=l2`、`fit_intercept=True`、`tol=1e-4`、`max_iter=1000`。配置见 [validation_models.py](validation_models.py)。
+
+下表为 192 token 的实际入选值。每格依次对应种子 0、1、2。
+
+| 训练预算 | TF-IDF | MiniLM L6 | MiniLM L12 |
+| --- | --- | --- | --- |
+| 5% | 10 / 10 / 10 | 1 / 10 / 10 | 10 / 10 / 1 |
+| 10% | 10 / 10 / 10 | 1 / 10 / 10 | 1 / 10 / 10 |
+| 25% | 10 / 10 / 10 | 1 / 1 / 1 | 1 / 1 / 1 |
+| 50% | 10 / 10 / 10 | 1 / 10 / 1 | 1 / 1 / 1 |
+| 100% | 10 / 10 / 10 | 1 / 1 / 1 | 1 / 1 / 1 |
+
+48 token、10% 预算下，TF-IDF 为 **10 / 10 / 10**，L6 为 **1 / 1 / 10**。L12 实验使用 192 token。逐组结果见 [TF-IDF](outputs/tfidf_validation/conditions.csv)、[L6](outputs/minilm_validation/conditions.csv) 和 [L12](outputs/minilm_l12_validation/conditions.csv)。
+
 ### 验证结果
 
-冻结 MiniLM 与 TF-IDF 共用数据清单、抽样种子和逻辑回归参数网格。下表使用 192 token 的正文上限，每一档汇总种子 0、1、2 在同一验证集上的表现。标准差是三个种子分数的样本标准差。 [18 组逐条件结果](outputs/minilm_validation/conditions.csv)
-
-| 训练标注预算 | 训练标签数 | 验证 Macro-F1 均值 | 验证 Macro-F1 标准差 | 验证准确率均值 |
-| --- | ---: | ---: | ---: | ---: |
-| 5% | 481 | 0.605526 | 0.004871 | 62.66% |
-| 10% | 962 | 0.635614 | 0.001569 | 65.17% |
-| 25% | 2,404 | 0.672658 | 0.006173 | 68.75% |
-| 50% | 4,808 | 0.694198 | 0.006602 | 70.42% |
-| 100% | 9,616 | 0.711553 | 0.000000 | 72.26% |
-
-100% 档的三个种子使用同一批训练帖。固定 10% 标注预算（962 个标签）时，每个种子用相同的训练帖比较两种正文长度。按种子计算 192 减 48，再取平均，MiniLM 验证 Macro-F1 提升 **0.086194**。
-
-| 正文上限 | 验证 Macro-F1 均值 | 验证 Macro-F1 标准差 | 验证准确率均值 |
-| --- | ---: | ---: | ---: |
-| 48 token | 0.549421 | 0.004847 | 56.81% |
-| 192 token | 0.635614 | 0.001569 | 65.17% |
-
-正式运行使用 AMD Ryzen AI 7 H 350、4 个 CPU 线程和批量 32。下表记录首次编码用时，逻辑回归拟合和预测耗时另见运行记录。验证阶段对各训练条件所需的帖子去重后，再加上固定验证集进行编码，向量缓存在 `data/embeddings/formal/`。 [验证运行记录](outputs/minilm_validation/run.json) · [测试导出记录](outputs/minilm_test_predictions/run.json)
-
-| 正文上限 | 训练和验证编码篇数 | 首次编码用时 | 测试编码篇数 | 首次编码用时 |
-| --- | ---: | ---: | ---: | ---: |
-| 48 token | 4,325 | 29.02 秒 | 7,532 | 32.40 秒 |
-| 192 token | 11,314 | 272.87 秒 | 7,532 | 153.85 秒 |
-
-验证阶段已核验 18 组条件、30,564 条验证预测和 57,699 条训练成员记录。导出先复现锁定的验证预测，再生成 135,576 条测试盲预测。正式测试分数和节省标签量由统一评分计算，使用 TF-IDF 锁定的共同门槛 `0.6307808362002119`。 [参数锁](outputs/minilm_validation/lock.json) · [验证核验](outputs/minilm_validation/audit.json) · [测试盲预测](outputs/minilm_test_predictions/predictions.csv) · [导出核验](outputs/minilm_test_predictions/audit.json)
-
-### 固定 192 token 的 L6 与 L12 验证对照
-
-L12 使用 `sentence-transformers/all-MiniLM-L12-v2`，固定修订版 `a50ef00143b4d5391434df20ae11632588ac25be`。两款模型按相同的 192 token 正文、训练帖子名单和逻辑回归参数网格评估。每档在同一批 1,698 篇验证帖上汇总种子 0、1、2，共 15 个条件。表中的标准差是三个种子的样本标准差，差值为 L12 减 L6。
+在同样的 192-token 正文与数据划分上，L6 和 L12 的验证结果如下。每档汇总种子 0、1、2，标准差为样本标准差。
 
 | 训练标注预算 | 训练标签数 | L6 验证 Macro-F1 均值 ± 标准差 | L12 验证 Macro-F1 均值 ± 标准差 | Macro-F1 差值 | L6 验证准确率均值 | L12 验证准确率均值 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -136,48 +126,76 @@ L12 使用 `sentence-transformers/all-MiniLM-L12-v2`，固定修订版 `a50ef001
 | 50% | 4,808 | 0.694198 ± 0.006602 | 0.697598 ± 0.001218 | +0.003400 | 70.42% | 70.97% |
 | 100% | 9,616 | 0.711553 ± 0.000000 | 0.712456 ± 0.000000 | +0.000903 | 72.26% | 72.38% |
 
-两次运行均记录为 AMD Ryzen AI 7 H 350 w/ Radeon 860M、4 个 CPU 线程、批量 32。对相同的 11,314 篇训练和验证帖首次编码，L6 用时 **272.87 秒**，L12 用时 **405.37 秒**。编码时间与分类器拟合时间分开记录。
+在 10% 预算下，L6 将正文上限从 48 提到 192 token，平均验证 Macro-F1 从 0.549421 提高到 0.635614。对同样的 11,314 篇训练和验证帖首次编码，L6 用时 **272.87 秒**，L12 用时 **405.37 秒**。记录见 [L6 运行配置](outputs/minilm_validation/run.json) 和 [L12 运行配置](outputs/minilm_l12_validation/run.json)。
 
-本节只报告验证结果。L12 的逐条件指标、运行配置、逐帖预测、选参和核验记录保存在独立目录。 [L6 逐条件结果](outputs/minilm_validation/conditions.csv) · [L12 逐条件结果](outputs/minilm_l12_validation/conditions.csv) · [L12 运行记录](outputs/minilm_l12_validation/run.json) · [L12 核验](outputs/minilm_l12_validation/audit.json)
+正式 L6 的参数选择和测试盲预测已保存。统一评分使用 TF-IDF 锁定的门槛 `0.6307808362002119`。 [L6 参数锁](outputs/minilm_validation/lock.json) · [L6 测试盲预测](outputs/minilm_test_predictions/predictions.csv) · [L12 验证核验](outputs/minilm_l12_validation/audit.json)
 
-完成 `prepare_data.py` 后，从项目根目录执行。首次编码需要下载固定版本权重，`--verify-only` 使用已保存的结果复算指标。
+### 复现
 
-```powershell
-python -m experiments.minilm_l12 --output-dir outputs/replay_minilm_l12_validation
-python -m experiments.minilm_l12 --verify-only --output-dir outputs/replay_minilm_l12_validation
-```
-
-核验本节保存的结果时可省略 `--output-dir`。要重新测量首次编码用时，可给复跑命令配置新的 `--embedding-cache` 目录。
-
-### 在 PowerShell 中核验或复跑
-
-在仓库根目录激活已安装的实验环境。首次在此克隆中运行时，执行 `prepare_data.py` 恢复用于校验的正文文件。下方以课程环境 `ece4450j` 为例，按环境说明新装的组员可以改用 `conda activate ece4450j-d2`。
-
-```powershell
-conda activate ece4450j
-python prepare_data.py
-```
-
-只核验随仓库提交的结果时，运行下面两条命令。核验读取已保存的预测和正文，复算验证指标并检查盲预测覆盖。
+在仓库根目录激活课程环境并完成 `python prepare_data.py` 后，可核验已有结果。
 
 ```powershell
 python run_minilm.py verify-validation
 python run_minilm.py verify-export
+python -m experiments.minilm_l12 --verify-only
 ```
 
-如需从头复跑，指定新的输出目录。首次训练允许下载固定版本的模型权重。验证运行成功后，同一缓存可供 `export --offline` 使用。
+从头复跑时指定新的输出目录。首次编码会下载固定版本的模型权重。
 
 ```powershell
-$minilmValidationReplay = "outputs/replay_minilm_validation"
-$minilmTestReplay = "outputs/replay_minilm_test"
-
-python run_minilm.py validate --output-dir $minilmValidationReplay
-python run_minilm.py verify-validation --validation-dir $minilmValidationReplay
-python run_minilm.py export --offline --validation-dir $minilmValidationReplay --output-dir $minilmTestReplay
-python run_minilm.py verify-export --validation-dir $minilmValidationReplay --output-dir $minilmTestReplay
+python run_minilm.py validate --output-dir outputs/replay_minilm_validation
+python run_minilm.py export --validation-dir outputs/replay_minilm_validation --output-dir outputs/replay_minilm_test
+python -m experiments.minilm_l12 --output-dir outputs/replay_minilm_l12_validation
 ```
 
-`--validation-dir` 指向导出和核验所用的验证结果及参数锁。已有输出目录受覆盖保护，再复跑时换一对目录名。如果需要重测首次编码，在 `validate` 和 `export` 中用 `--embedding-cache` 指向同一个新的空目录。
+## 消融实验 · TF-IDF、MiniLM 与两者拼接
+
+统一 `C=1` 的目的是在同一 LR 设置下比较特征。正式 TF-IDF 选中的是 `C=10`，固定为 `1` 会压低它在本对照中的分数。这次让每种方法在同一套网格 `[0.1, 1, 10]` 中独立选 `C`。
+
+### 同一网格下的结果
+
+三组共用 192-token 正文和同一批训练帖。每个预算、每个种子都在训练子集内使用相同的分层三折（随机种子 42），选平均 Macro-F1 最高的 `C`，同分取较小值。TF-IDF 的词表和 IDF 在每折的训练部分拟合。选好 `C` 后用整个训练子集重训，再在同一批 1,698 篇验证帖上评分。
+
+拼接组把同一帖子的 TF-IDF 和冻结 MiniLM L6 的 384 维向量一同输入一个 LR。每格第一行是种子 **0 / 1 / 2** 选中的 `C`，第二行是平均 **验证准确率 / Macro-F1**。100% 档的三个种子使用同一份训练数据。
+
+| 训练预算 | 标签数 | TF-IDF | MiniLM L6 | TF-IDF + MiniLM L6 |
+| --- | ---: | --- | --- | --- |
+| 5% | 481 | C=10 / 10 / 10<br>46.62% / 0.4443 | C=10 / 10 / 10<br>62.09% / 0.6044 | C=10 / 10 / 10<br>64.57% / 0.6245 |
+| 10% | 962 | C=10 / 10 / 10<br>55.85% / 0.5408 | C=1 / 10 / 10<br>65.17% / 0.6356 | C=10 / 10 / 10<br>68.12% / 0.6656 |
+| 25% | 2,404 | C=10 / 10 / 10<br>64.39% / 0.6308 | C=1 / 1 / 10<br>68.24% / 0.6685 | C=10 / 10 / 10<br>71.44% / 0.7027 |
+| 50% | 4,808 | C=10 / 10 / 10<br>69.36% / 0.6838 | C=1 / 1 / 1<br>70.55% / 0.6939 | C=10 / 10 / 10<br>74.73% / 0.7392 |
+| 100% | 9,616 | C=10 / 10 / 10<br>73.91% / 0.7322 | C=1 / 1 / 1<br>72.26% / 0.7116 | C=10 / 10 / 10<br>76.80% / 0.7611 |
+
+拼接在 5 档预算取得最高准确率，在 5 档取得最高 Macro-F1。全量标签时，拼接的准确率比两组单特征中较高者高 **2.89 个百分点**。
+
+### 原版 L6 的错例与拼接后的变化
+
+100% 训练预算、种子 0、192 token 下，原版 L6 错分了 **471 篇**。典型混淆如下，箭头从真实类别指向原版预测。
+
+| 主题 | 混淆方向 | 原版错分 | 拼接纠正 |
+| --- | --- | ---: | ---: |
+| 宗教 | 宗教讨论 → 基督教讨论 | 19 | 5 |
+| 电脑硬件 | PC → Mac / Mac → PC | 11 / 10 | 3 / 7 |
+| 车辆 | 摩托车 → 汽车 / 汽车 → 摩托车 | 10 / 9 | 1 / 4 |
+
+在同一批验证帖上，拼接纠正了 **123** 篇，原先答对的帖子中有 **46** 篇变为错分，净多答对 **77** 篇。这组重新选参的纯 L6 与正式 L6 的逐帖预测一致。
+
+| 帖子 ID | 真实类别 | 原版 L6 | 拼接后 | 正文线索 |
+| --- | --- | --- | --- | --- |
+| 51676 | `comp.sys.mac.hardware` | `comp.sys.ibm.pc.hardware` | `comp.sys.mac.hardware` | 讨论 `IIsi` 的内存升级。内存和针脚是两类硬件帖的共同话题，`IIsi` 指向具体的 Mac 机型。 |
+| 103203 | `rec.autos` | `rec.motorcycles` | `rec.autos` | 提到 `MX-6`、尾灯密封垫和经销商。维修话题容易与摩托车混淆，车型给出了汽车线索。 |
+| 83516 | `talk.religion.misc` | `soc.religion.christian` | `talk.religion.misc` | 谈论 `Christian terrorism` 和宗教极端主义，属于对宗教与社会议题的讨论。 |
+| 51620 | `comp.sys.mac.hardware` | `comp.sys.ibm.pc.hardware` | `comp.sys.mac.hardware` | 问技术支持 `desktop rebuild`。纯 TF-IDF 判作 `comp.os.ms-windows.misc`，拼接判回 Mac 硬件。 |
+
+MiniLM 给 LR 提供了内存升级、车辆维修这类较宽的语义线索。TF-IDF 把具体用词也作为单独特征交给 LR，模型可以从训练帖学习某些词更偏向哪个类别。以 51676 为例，在同一个拼接分类器里，Mac 相对 PC 的分差只计 MiniLM 和截距时为 **-0.064**，加回词语项后是 **+0.013**。`iisi` 单独贡献 **+0.400**，其余词的权重也参与了最终判断。
+
+词语在相近类别间也可能重叠。83561 的真实类别是 `talk.religion.misc`，原版 L6 判对，拼接把它分到了 `soc.religion.christian`。这篇帖子的 `sin` 把真实类相对错误类的分差压低了 **0.897**。
+
+[逐条件结果](outputs/minilm_ablation.csv)包含每次入选的 `C`、训练内 Macro-F1 和验证指标。准备好数据后在仓库根目录复跑。命令中的 `--case-id` 会同时打印第 51676 号验证帖的预测。
+
+```powershell
+python -m experiments.minilm_ablation --output outputs/replay_minilm_ablation.csv --case-id train/comp.sys.mac.hardware/51676
+```
 
 ## 读取第一轮输入
 
