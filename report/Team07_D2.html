@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Label efficiency in 20 Newsgroups · Team 07</title>
+<style>
+@page {size:A4; margin:16mm 18mm 14mm}
+* {box-sizing:border-box} body {max-width:174mm;margin:auto;color:#192c39;font:11pt/1.46 Calibri,"DejaVu Sans",sans-serif}
+section {break-after:page} section:last-child{break-after:auto}
+header {border-bottom:1px solid #b6c8ce;padding-bottom:2mm;margin-bottom:5mm;color:#37606b;font-size:9pt;letter-spacing:.07em}
+h1,h2,h3 {line-height:1.13;color:#123e4c} h1{font: bold 32pt/1.05 Cambria,Georgia,serif;margin:5mm 0 3mm} h2{font: bold 22pt/1.12 Cambria,Georgia,serif;margin:0 0 3mm} h3{font-size:13pt;margin:5mm 0 1.5mm}
+p{margin:1.7mm 0 2.4mm} .lead{font-size:13pt;color:#1f5463;border-left:3px solid #398394;padding-left:3mm}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:2mm 0;font-size:10pt} td,th{padding:1.7mm;text-align:right;border-bottom:1px solid #d8e0e2} td:first-child,th:first-child{text-align:left}th{background:#e6eff1;color:#174450}
+table.text td,table.text th{text-align:left;vertical-align:top}figure{margin:2mm 0}figure img{width:100%;display:block}figcaption,caption,.small{font-size:9.2pt;color:#365564;line-height:1.34}caption{text-align:left;margin-bottom:1mm;font-weight:bold}
+code{font:9pt Consolas,monospace}a{color:#135365} .refs p{margin:1mm 0} @media screen {body{padding:6mm 0}section{margin-bottom:12mm}}
+</style></head><body>
+<section><header>ECE4450J · INTRODUCTION TO MACHINE LEARNING · TEAM 07 · TOPIC D2</header>
+<h1>How many labels does a frozen text encoder save?</h1>
+<p>Zhuoyang Xie · Chenkai Ji · Youchen Jiang</p>
+<p class="lead">At a preselected topic-classification target, frozen MiniLM reached the goal with 2,404 training labels. TF-IDF took 9,616. The 7,212-label saving came with a 5.22-fold increase in measured compute time across the two main experiments.</p>
+<h3>Question and prediction setting</h3>
+<p>When an English forum post arrives, predict its newsgroup from its cleaned body. Training labels are scarce at launch. A word-weight model learns which terms distinguish topics from the available labels. A frozen encoder can transfer features learned from other text, at the cost of encoding every new post. We compare their label requirements at one performance target fixed before test scoring.</p>
+<h3>Data and split</h3>
+<p>20 Newsgroups provides 18,846 posts across 20 groups with observed topic labels [1]. We kept the official by-date test partition (7,532 posts). From official training posts, we set aside a stratified 1,698-post validation set (seed 42), leaving 9,616 for training. Each post is the splitting and scoring unit. The model receives only the body prefix. The topic directory embedded in the post ID is used solely for bookkeeping.</p>
+<p>We removed headers, footers and quoted material with scikit-learn. The training pool has 321–510 posts per topic and a median length of 122 MiniLM subwords. Cleaning left 256 training, 44 validation and 215 test bodies empty. We kept them because incoming messages can also lack usable content.</p>
+<h3>Controlled comparison</h3>
+<p>The course baseline fits L2-normalized unigram TF-IDF (smoothed IDF, raw term counts) on each labeled training subset. The comparison freezes all-MiniLM-L6-v2, applies attention-mask mean pooling and L2-normalizes its 384-dimensional embeddings [2]. Both methods receive the same original characters up to the selected subword boundary. Special tokens are excluded from each cap.</p>
+<p>Both fit multinomial logistic regression with L2 regularization and L-BFGS. For each method, budget, seed and cap, validation Macro-F1 selects <i>C</i> from {0.1, 1, 10}, with ties resolved toward the smaller value. The selected classifier is refitted on that training subset. We use the official test labels only to evaluate frozen predictions. Macro-F1 gives each topic equal weight. Accuracy gives each post equal weight. See [3] for the classifier and metric definitions.</p>
+</section>
+<section><header>TEAM 07 · EXPERIMENT 1</header><h2>Training labels and held-out performance</h2>
+<p>At 192 subwords, we varied the labeled fraction of the training pool. Stratified samples were nested within each of three shared seeds (0, 1, 2). The two methods used identical samples at every point. We compared the seed means to the unrounded target of <b>0.6307808362002119</b>, the baseline’s mean validation Macro-F1 at 25%.</p>
+<figure><img src="figures/learning_curve.png" alt="Test Macro-F1 by actual training labels"><figcaption><b>Figure 1.</b> Points show mean Macro-F1 on the same 7,532 test posts. Bars span one sample standard deviation across seeds. All seeds use the identical training pool at 100%, giving zero spread there. Connecting segments guide the eye between measured budgets.</figcaption></figure>
+<table><caption>Table 1. Test scores by training budget, 192-token main experiment.</caption><tr><th>Labels</th><th>TF-IDF F1 ± SD</th><th>Accuracy</th><th>MiniLM F1 ± SD</th><th>Accuracy</th></tr>
+<tr><td>481</td><td>0.3910 ± 0.0071</td><td>40.90%</td><td>0.5896 ± 0.0094</td><td>60.92%</td></tr>
+<tr><td>962</td><td>0.4793 ± 0.0026</td><td>49.50%</td><td>0.6151 ± 0.0076</td><td>62.99%</td></tr>
+<tr><td>2,404</td><td>0.5651 ± 0.0059</td><td>57.78%</td><td>0.6411 ± 0.0012</td><td>66.03%</td></tr>
+<tr><td>4,808</td><td>0.6140 ± 0.0061</td><td>62.67%</td><td>0.6489 ± 0.0123</td><td>66.30%</td></tr>
+<tr><td>9,616</td><td>0.6518 ± 0.0000</td><td>66.22%</td><td>0.6657 ± 0.0000</td><td>67.95%</td></tr></table>
+<p class="lead">The first measured crossing was 9,616 labels (100%) for TF-IDF and 2,404 (25%) for MiniLM. That saves 7,212 training labels, or 75%. Adding the shared validation labels gives 11,314 versus 4,102 labels in total, a 63.74% reduction.</p>
+<p>MiniLM’s lead fell from 0.1986 at 481 labels to 0.0139 at 9,616. A paired, post-level bootstrap gives pointwise 95% intervals of [0.1904, 0.2068] and [0.0033, 0.0245], respectively. Each of 2,000 resamples used the same post multiplicities for all methods and seeds, recomputed each model’s 20-class Macro-F1, then averaged the within-seed differences.</p>
+</section>
+<section><header>TEAM 07 · EXPERIMENT 2</header><h2>What disappears with a shorter prefix?</h2>
+<p>At 962 training labels we varied the cap from 192 to 48 subwords for both training and inference. Each method used the same post IDs at both lengths and followed the same validation rule. On the test set, 5,946 of 7,532 posts (78.94%) actually became shorter.</p>
+<figure><img src="figures/length_pairs.png" alt="Paired test Macro-F1 at the two length caps"><figcaption><b>Figure 2.</b> Thin lines pair scores from the same seed. The thick line connects the three-seed means. The 192-token scores also appear in Figure 1.</figcaption></figure>
+<p>Mean paired losses from shortening were 0.1490 for TF-IDF (95% paired interval 0.1413–0.1566) and 0.0689 for L6 (0.0622–0.0758). At seed 0 both models called test graphics post 38819 electronics at 48 tokens and graphics at 192. On auto post 103153, MiniLM changed from autos to motorcycles.</p>
+<h3>Where the loss occurs</h3>
+<p>Among 529 validation posts longer than 192 tokens, shortening reduced TF-IDF accuracy from 65.22% to 42.72% and L6 accuracy from 75.61% to 62.57% (means across seeds). For the 815 posts of 49–192 tokens, the corresponding changes were 59.39% to 39.88% and 67.93% to 59.39%. Even the 310 posts of 1–48 tokens changed in accuracy because the training prefixes and fitted classifiers changed too.</p>
+<h3>Which topics were confused?</h3>
+<p>At full budget, seed 0, both methods got 1,072 validation posts right. TF-IDF alone got 183 right, L6 alone 155, and both missed 288. On Mac hardware post 51676, L6 predicted PC hardware. The combined classifier recovered the Mac label. Its positive weight for the machine name “IIsi” contributed to the decision. L6 also confused 19 miscellaneous religion posts with Christian discussion. The combined model corrected five of them.</p>
+<p class="small">Validation diagnostics retain row-normalized confusion matrices, per-topic F1, all four agreement groups and a case ledger keyed by post ID. Case frequencies come from the full split. The selected examples illustrate particular decisions.</p>
+</section>
+<section><header>TEAM 07 · EXTENSIONS AND COMPUTE</header><h2>Combining lexical and semantic evidence</h2>
+<p>Plan B added two 192-token candidates after validation diagnostics. One replaces positive term frequency <i>tf</i> with 1 + log(<i>tf</i>). The other concatenates standard TF-IDF and the frozen L6 vector for one logistic regression. Each candidate used the same fixed validation set and grid as the main experiment and had its own blind export before scoring. The earlier exploratory concatenation used training-only three-fold CV.</p>
+<table><caption>Table 2. Plan B candidates on the official test set, three-seed mean at 192 tokens.</caption><tr><th>Labels</th><th>Sublinear F1</th><th>Accuracy</th><th>Combined F1</th><th>Accuracy</th></tr>
+<tr><td>481</td><td>0.4139</td><td>43.27%</td><td>0.6052</td><td>62.53%</td></tr>
+<tr><td>962</td><td>0.5000</td><td>51.67%</td><td>0.6331</td><td>64.90%</td></tr>
+<tr><td>2,404</td><td>0.5811</td><td>59.40%</td><td>0.6583</td><td>67.10%</td></tr>
+<tr><td>4,808</td><td>0.6265</td><td>63.91%</td><td>0.6754</td><td>68.73%</td></tr>
+<tr><td>9,616</td><td>0.6592</td><td>67.02%</td><td>0.6893</td><td>70.09%</td></tr></table>
+<p>Sublinear term counts raised Macro-F1 at every budget, yet their 50% score (0.6265) still missed the target. The combined features first crossed at 962 labels (0.6331), only 0.0023 above the cutoff. At full budget they exceeded L6 by 0.0236 (paired 95% interval 0.0169–0.0305).</p>
+<h3>Where the extra computation goes</h3>
+<table><caption>Table 3. Measured stage totals in seconds, one Ryzen 9 8945HX, four threads, encoding batch size 32.</caption><tr><th>Method<br>(conditions)</th><th>Cold encode<br>train + val</th><th>Cold encode<br>test</th><th>Validation<br>features</th><th>LR grid<br>fitting</th><th>Test refit +<br>inference¹</th><th>Total</th></tr>
+<tr><td>TF-IDF (18)</td><td>0</td><td>0</td><td>3.33</td><td>66.34</td><td>46.52</td><td>116.19</td></tr>
+<tr><td>MiniLM L6 (18)</td><td>335.04</td><td>257.84</td><td>0</td><td>10.28</td><td>3.64</td><td>606.80</td></tr>
+<tr><td>Sublinear (15)</td><td>0</td><td>0</td><td>3.25</td><td>64.21</td><td>43.77</td><td>111.23</td></tr>
+<tr><td>Combined (15)</td><td>307.86</td><td>209.85</td><td>4.14</td><td>97.75</td><td>63.12</td><td>682.72</td></tr></table>
+<p class="small">¹ Includes test transformation where applicable. The 18-condition workloads cover both lengths. The 15-condition workloads cover 192 only. Totals sum measured stages and exclude downloads, shared preparation and cache management. A shared L6 encoding pass is charged once within each method’s standalone total.</p>
+<p>Over the two main experiments L6 cost 5.22× as much CPU wall time, although its grid fits took only 10.28 s. At 192 tokens, first-pass L6 encoded 11,314 training/validation posts in 307.86 s and 7,532 test posts in 209.85 s. At 48, it encoded 4,325 training/validation posts in 27.18 s and the same test split in 48.00 s. Across five measured encoder/cap/split combinations, reading cached vectors took 0.048–0.098 s per complete cache read.</p>
+</section>
+<section><header>TEAM 07 · INTERPRETATION AND REPRODUCIBILITY</header><h2>What the results support</h2>
+<p>Frozen features were most valuable with few labels. TF-IDF narrowed the gap at larger budgets. At full budget, TF-IDF led L6 on validation (0.7322 vs 0.7116), while L6 led TF-IDF on the official test (0.6657 vs 0.6518). This reversal limits extrapolation from the validation ranking. Where labeling is expensive and vectors can be reused, L6 or the combined representation warrants the additional first-pass cost.</p>
+<p>The budget grid gives coarse resolution between measured points. The target comes from validation, so even the 25% TF-IDF test result can fall below it. Three seeds quantify variation from training-subset choice. Resampling test posts describes uncertainty conditional on these trained classifiers. Thread- or author-level correlations may make post-level intervals optimistic.</p>
+<p>These English discussion groups reflect historical language and platform conventions. A real triage service would need a fresh labeled sample, a domain-specific performance target and a policy for empty or ambiguous inputs. Label counts simulate supervision. The dataset provides no annotator times, wages or downstream cost of misrouting. Timings cover one CPU configuration.</p>
+<h3>Contributions and evidence</h3>
+<table class="text"><caption>Table 4. Work packages and inspectable artifacts in the team repository.</caption><tr><th>Team member</th><th>Technical contribution and evidence</th></tr><tr><td>Zhuoyang Xie</td><td>TF-IDF pipeline, common classifier grid, vocabulary and IDF audits. See <code>run_tfidf.py</code> and <code>outputs/tfidf_validation/</code>.</td></tr><tr><td>Chenkai Ji</td><td>Frozen encoder pipeline, caches, length and encoder-depth experiments. See <code>minilm_features.py</code> and <code>outputs/minilm_validation/</code>.</td></tr><tr><td>Youchen Jiang</td><td>Evaluation against the published shared manifests, final scoring, learning curves, timing synthesis and paired diagnostics. See <code>score_test.py</code> and the final and validation analysis outputs.</td></tr></table>
+<h3>Reproduction and AI use</h3>
+<p>Frozen inputs come from team revision <code>d97cf5e</code> [4]. Create the environment in <code>environment.yml</code>. Run <code>python score_test.py --output-dir outputs/replay_evaluation</code> and <code>python -m experiments.plot_final_evaluation</code> from the project root. The README gives the validation-text recovery, paired diagnostics and timing commands. The split, sampling manifest, selected parameters, input hashes and predictions are saved.</p>
+<p>OpenAI Codex assisted with implementation, execution, analysis, figures and writing. This evaluation and report used GPT-6.2 Astra. Automated checks use prediction hashes, key coverage, independent metric recalculation and saved outputs. Data and model references below identify the sources. The authors must review the evidence, citations and contribution record before submission.</p>
+<h3>References</h3><div class="refs small"><p>[1] Jason Rennie. <i>20 Newsgroups, by-date distribution.</i> <a href="https://people.csail.mit.edu/jrennie/20Newsgroups/">Dataset</a>. Scikit-learn developers. <a href="https://scikit-learn.org/stable/datasets/real_world.html#the-20-newsgroups-text-dataset">Dataset loader and metadata filtering</a>.</p>
+<p>[2] Sentence Transformers. <i>all-MiniLM-L6-v2</i>, revision 1110a243. <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41">Model card, tokenizer and weights</a>.</p>
+<p>[3] Scikit-learn developers. <i>LogisticRegression</i>, scikit-learn 1.6.1. <a href="https://scikit-learn.org/1.6/modules/generated/sklearn.linear_model.LogisticRegression.html">Classifier documentation</a> and <a href="https://scikit-learn.org/1.6/modules/model_evaluation.html#classification-metrics">classification metrics</a>.</p>
+<p>[4] ECE4450J Team 07. <i>D2 Label Efficiency</i>. <a href="https://github.com/ArisuKokomi/ece4450j-d2-label-efficiency/tree/d97cf5e">Locked experiment code, validation records and blind predictions</a>.</p></div>
+</section>
+<section><header>TEAM 07 · VALIDATION DIAGNOSTICS</header><h2>Reading the errors by topic</h2>
+<figure><img style="width:92%;margin:auto" src="../outputs/validation_diagnostics/confusion_matrices.png" alt="Row-normalized validation confusion matrices at 10% and 100%"><figcaption><b>Figure 3.</b> Average validation confusion matrices across three seeds at 192 subwords. Rows indicate true topics, columns predicted topics. Each row sums to one. Dark off-diagonal cells identify a common destination for posts from that row.</figcaption></figure>
+<p>At full budget, both methods recognized hockey well (F1 of 0.841 for TF-IDF and 0.852 for L6). Miscellaneous religion was harder for both (0.378 and 0.308). The fine distinction between a post about Christianity and a post filed in the Christian discussion group cannot always be recovered from a cleaned prefix.</p>
+<table class="text"><caption>Table 5. Selected validation disagreements, seed 0, 192 tokens. File numbers identify individual posts within the stated true group.</caption><tr><th>Post · true topic</th><th>Budget</th><th>Observed predictions and evidence</th></tr>
+<tr><td>58976 · medicine</td><td>10%</td><td>TF-IDF called a post about hernia surgery baseball. MiniLM and sublinear TF-IDF both recovered medicine.</td></tr>
+<tr><td>51620 · Mac hardware</td><td>100%</td><td>The author mentions a “desktop rebuild.” TF-IDF predicted Windows, L6 predicted PC hardware and the combined features recovered Mac hardware.</td></tr>
+<tr><td>83561 · miscellaneous religion</td><td>100%</td><td>L6 correctly identified the group. Adding lexical features changed the decision to Christian discussion. The post explicitly discusses Jesus.</td></tr></table>
+<p class="small">Eight traceable examples and their locked prefix hashes appear in <code>outputs/validation_diagnostics/cases.csv</code>. The cases illustrate both corrections and regressions. Their selected proportions do not estimate prevalence.</p>
+</section></body></html>

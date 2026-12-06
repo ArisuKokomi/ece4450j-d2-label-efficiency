@@ -1,0 +1,53 @@
+{
+  "split": "official test",
+  "n_test": 7532,
+  "n_validation": 1698,
+  "conditions": 66,
+  "scored_rows": 497112,
+  "n_classes": 20,
+  "target_macro_f1": 0.6307808362002119,
+  "main_comparison": {
+    "training_labels_saved": 7212,
+    "fraction_of_tfidf_training_labels": 0.75,
+    "fraction_of_tfidf_total_labels": 0.6374403394025102
+  },
+  "verified_inputs": {
+    "tfidf": {
+      "validation_lock_sha256": "26cca762f1b0b8b1ef1671cc0cb5804d4453ed2fd3fe9ae68eb4d62ca3959901",
+      "blind_predictions_sha256": "02cd132fd028aaf3497da77c2cbcae711a17934dfaf4ae047ea707e87f0ced6c",
+      "conditions": 18,
+      "rows": 135576
+    },
+    "minilm": {
+      "validation_lock_sha256": "38f1d1b9d6f85d0101fbae14f8f0f25620574f6ebc4e912be703f492bee67d66",
+      "blind_predictions_sha256": "18dafdbc4f3df39a0b7c56df72444389c66c0470d742e06b99e02647ddc649ec",
+      "conditions": 18,
+      "rows": 135576
+    },
+    "tfidf_sublinear": {
+      "validation_lock_sha256": "6abc2a55eae0aa7faf398f1d8428fc1f0127b8be669d4c30eb40d615f72dc604",
+      "blind_predictions_sha256": "9b86a6a291cec0617ac97cb34c672d815524264e84c3183d5ab063ab49598e9b",
+      "conditions": 15,
+      "rows": 112980
+    },
+    "tfidf_minilm_l6": {
+      "validation_lock_sha256": "1fed81b8773915fc2051b9d823365ed30ff569c0de13d48362bebde90b26f742",
+      "blind_predictions_sha256": "ceffc245b73a8d1b74621536f00e830febd990c6946af49316de90712f9cc6db",
+      "conditions": 15,
+      "rows": 112980
+    }
+  },
+  "data_manifest_sha256": {
+    "splits.csv": "d8b95d026faeabd9848e1817478df75b623b5d1c4292335ea5efcb63fc2edc24",
+    "samples.csv": "ae2b4254a0f90a043653deadfda2ea07d2372d39d3fffc9f5edd6c94ecc332dc"
+  },
+  "bootstrap": {
+    "replicates": 2000,
+    "seed": 4450,
+    "interval": "pointwise 95% percentile",
+    "unit": "test post_id, uniform with replacement, shared across all seeds and conditions",
+    "estimator": "mean of three within-seed differences in 20-class Macro-F1",
+    "scope": "test-post sampling conditional on the frozen training runs"
+  },
+  "standard_deviation": "sample SD across the three shared subset seeds, ddof=1"
+}

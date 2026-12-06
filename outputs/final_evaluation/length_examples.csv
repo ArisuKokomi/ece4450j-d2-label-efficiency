@@ -1,0 +1,5 @@
+method,budget,seed,direction,post_id,body_tokens,true_topic,topic_48,topic_192
+tfidf,10,0,gained_at_192,test/comp.graphics/38819,116,comp.graphics,sci.electronics,comp.graphics
+tfidf,10,0,lost_at_192,test/comp.os.ms-windows.misc/10095,96,comp.os.ms-windows.misc,comp.os.ms-windows.misc,comp.sys.ibm.pc.hardware
+minilm,10,0,gained_at_192,test/comp.graphics/38819,116,comp.graphics,sci.electronics,comp.graphics
+minilm,10,0,lost_at_192,test/rec.autos/103153,106,rec.autos,rec.autos,rec.motorcycles

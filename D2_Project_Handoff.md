@@ -135,3 +135,7 @@ TF-IDF 已有 validation accuracy，README 现已补齐汇总列。以下数值�
 - **交接给 Youchen Jiang**：主实验两路（`outputs/tfidf_test_predictions/`、`outputs/minilm_test_predictions/`）及方案 B 两路（`outputs/tfidf_sublinear_test_predictions/`、`outputs/tfidf_minilm_l6_test_predictions/`）测试盲预测和同机计时汇总表已全部通过核验并在 `main` 齐备，可立即开展验证错例/长度分桶分析并统一连接测试标签评分。
 
 本次审查、验证结果复算及后续方案整理使用 Codex（GPT-6 Astra）辅助。组员需按实际完成的实验、审阅和分析更新贡献记录。
+
+## 最终评分与 Jiang 交付
+
+已从 `d97cf5e` 的四组锁定预测统一评估官方测试集。正式主对照中，TF-IDF 以 9,616 个训练标签首次达到预设门槛，MiniLM L6 以 2,404 个首次达到。训练标签节省 7,212 个。实验二在三个相同种子上测得 TF-IDF 和 L6 的 192−48 测试 Macro-F1 分别为 +0.148972 和 +0.068905。验证集诊断、方案 B、配对区间和同机成本均以各自的划分与工作量标注。[最终结果与复现入口](README.md#最终评估--team-07--youchen-jiang) · [报告](report/Team07_D2.pdf) · [个人答辩材料](presentation/speaker_notes_and_qa.md)

@@ -1,5 +1,32 @@
 # D2 文本分类标注效率实验
 
+## 最终评估 · Team 07 / Youchen Jiang
+
+已按方案 B 对 `d97cf5e` 冻结的四份测试盲预测统一评分。66 个条件各覆盖相同的 7,532 篇官方测试帖，共 497,112 行。下文实验日志中的“待评分”描述的是当时的交接状态。
+
+| 192-token 方法 | 首次达标档位 | 训练标签 | 含验证的总标签 | 该档测试 Macro-F1 均值 |
+| --- | ---: | ---: | ---: | ---: |
+| TF-IDF | 100% | 9,616 | 11,314 | 0.651776 |
+| 冻结 MiniLM L6 | 25% | 2,404 | 4,102 | 0.641125 |
+| 次线性 TF-IDF（方案 B） | 100% | 9,616 | 11,314 | 0.659209 |
+| TF-IDF + L6（方案 B） | 10% | 962 | 2,660 | 0.633121 |
+
+共同门槛是 25% 档 TF-IDF 在验证集上的三个种子平均值 `0.6307808362002119`。按各已测档的平均测试 Macro-F1 判定，正式主对照节省 **7,212 个训练标签（75%）**；计入双方固定的 1,698 个验证标签后节省 **63.74%**。五档测试中 L6 均领先，差距由 0.1986 收窄到 0.0139。100% 档的验证集排序与官方测试集不同。[各条件与达标预算](outputs/final_evaluation/) · [学习曲线](report/figures/learning_curve.png)
+
+在 10% 预算下，5,946 / 7,532 篇测试帖的前缀实际缩短。192 减 48 的平均测试 Macro-F1 为 TF-IDF +0.148972、L6 +0.068905。95% 配对 bootstrap 区间分别为 [0.141267, 0.156586]、[0.062204, 0.075826]。每次重采样在所有种子与方法间共用同一组帖子。正式两种方法的 18 条件同机分项计时合计 116.19 秒和 606.80 秒。[逐种子变化](outputs/final_evaluation/length_by_seed.csv) · [配对区间](outputs/final_evaluation/paired_bootstrap.csv) · [同机成本](outputs/same_machine_timing/summary.csv)
+
+**交付文件**包括[英文 PDF 报告](report/Team07_D2.pdf)、[可编辑报告源文件](report/Team07_D2.html)、[验证集配对诊断与八个案例](outputs/validation_diagnostics/analysis.md)、[团队幻灯片](presentation/team07_d2.pptx)及[英文讲稿与个人问答](presentation/speaker_notes_and_qa.md)。报告内附贡献表、AI 使用说明和项目引用，供三位成员复核署名和陈述。
+
+**复算顺序。** 在仓库根目录激活下文的 Conda 环境。第一条从已发布盲预测独立重放评分，输出目录需为新目录；已提交的正式结果保存在 `outputs/final_evaluation`。第二条从正式评分表绘图。第三条重建验证集诊断，有本机 `prefixes_validation.jsonl.gz` 时也会重新检查八个案例的原文片段；需要恢复正文时先执行 `python prepare_data.py`。以上评分和绘图均无需重训模型。
+
+```shell
+python score_test.py --output-dir outputs/replay_evaluation
+python -m experiments.plot_final_evaluation
+python -m experiments.validation_diagnostics --output-dir outputs/replay_validation_diagnostics
+```
+
+数据与模型版本、训练流程及同机计时的复现命令见下文。用浏览器打开报告 HTML 后按 A4 打印为 PDF，关闭浏览器打印页眉页脚，即可导出报告。
+
 TF-IDF 和冻结 MiniLM 共用 `data/prepared/` 下的帖子、训练子集与正文前缀。第一次验证集联调用抽样种子 `0`、训练预算 `10`（百分数）、正文上限 `192`，对应 962 篇训练帖子和 1,698 篇验证帖子。
 
 ## 项目目录
