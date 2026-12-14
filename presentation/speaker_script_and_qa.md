@@ -56,39 +56,62 @@
 
 #### 5 · MiniLM and context　2:10–2:40
 
-*同一篇验证帖，强调橙色词组。高亮用于解释语境，并非模型注意力热图。*
+*指向橙色的 “5 MB to 17 MB”。高亮用于解释语境，并非模型注意力热图。最后一句问完稍停，再翻页。*
 
-> Here’s the same post. The jump from five to seventeen megabytes tells us “memory” means RAM. Both Mac and PC users make that upgrade.
+> Well, let’s take a closer look at this post.
 >
-> MiniLM represents each token in context. We froze the encoder, averaged the token vectors and trained the same kind of classifier. It predicted PC hardware, missing the platform. How well did it do overall?
+> While TF-IDF gives more weight to specific words like “IIsi,” MiniLM considers the meaning of each word in context.
+>
+> It uses six frozen Transformer layers to encode each token. We then average the token vectors and apply L2 normalization to get a 384-dimensional vector for the entire post.
+>
+> Now, a memory upgrade could be for either a Mac or a PC. In this case, our classifier incorrectly predicts PC hardware.
+>
+> But how well does MiniLM perform overall?
 
 #### 6 · MiniLM and label savings　2:40–3:12
 
-*先指 5% 的差距，再指 25% 的第一个达标点。*
+*先指 5% 的差距，再指 25% 的第一个达标点，强调节省了 75% 的训练标签。时间紧时可略过最后一段 L12 对比。*
 
-> At the smallest budget, MiniLM led by almost twenty test F1 points. It first met our target with 2,404 training labels (25%). TF-IDF needed the full pool. That’s a seventy-five percent saving.
+> As we can see from this graph, MiniLM actually performs much better when labeled data is limited.
 >
-> We also tried twelve layers. The validation gain stayed below half a point, while encoding took about seventy-two percent longer.
+> With just 5% of the training data, MiniLM already outperforms TF-IDF by nearly 20 F1 points.
+>
+> More importantly, it reaches our target with only 25% of the training data, while TF-IDF needs the entire training set.
+>
+> That’s 75% fewer training labels.
+>
+> We also tested a twelve-layer MiniLM, but the improvement was less than half an F1 point, while encoding took 72% longer. So we decided to stick with six layers.
 
 #### 7 · Why combine the two representations?　3:12–3:48
 
-*先看 155 与 183。再看第 51676 号帖的两组特征，按代码顺序先 MiniLM 再 TF-IDF。最后看净增 77。*
+*提到 Mac 时看向观众，再依次指向 183 和 155。问完 “So why not combine them?” 稍停，指向右侧的特征拼接图，最后强调净增 77。*
 
-> MiniLM alone was right on 155 validation posts. TF-IDF alone was right on another 183. Could we use both clues?
+> But remember the Mac example? TF-IDF got it right, while MiniLM got it wrong.
 >
-> We match vectors by post ID. We concatenate MiniLM’s semantic features and TF-IDF’s lexical features into one row. One logistic classifier learns how much each feature matters.
+> So we went back to the validation set and found something interesting.
 >
-> The hybrid now gets the Mac post right. Against MiniLM, it fixed 123 errors but introduced 46, a net gain of 77.
+> There were 183 posts that only TF-IDF classified correctly, and another 155 that only MiniLM got right.
+>
+> This suggests that the two models complement each other. So why not combine them?
+>
+> We concatenate the two feature vectors and feed them into a single logistic regression classifier.
+>
+> With this approach, we correctly classify the Mac post and get 77 more validation posts right compared to MiniLM alone.
 
 #### 8 · Hybrid results　3:48–4:20
 
-*指向紫线 10% 的点。强调 “on average”，再交给 Jiang。*
+*指向紫线 10% 的点，强调平均分达标，三次中有两次达标。区分训练标签节省 90% 和计入验证后节省 76.5%。问完最后一句交给 Youchen。*
 
-> The hybrid had the highest mean test F1 at every budget. With 962 training labels (10%), it averaged 0.6331, just above our target. Two of three runs passed.
+> Now, let’s see how much this combination actually helps.
 >
-> That’s ninety percent fewer training labels than TF-IDF. With the full pool, the hybrid reached just over seventy percent accuracy.
+> As shown by the purple line, our hybrid model achieves the highest average test F1 across all five training budgets.
 >
-> Youchen, did the two baselines keep the same ranking on later posts?
+> With just 962 training labels, it reaches an average F1 score of 0.6331, slightly above our target.
+>
+> That’s 90% fewer training labels compared to TF-IDF.
+>
+>
+> So, combining word identity with contextual information makes our classifier significantly more label-efficient.
 
 ### Youchen Jiang
 
