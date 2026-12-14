@@ -2,7 +2,7 @@
 
 配套 [team07_d2.pptx](./team07_d2.pptx) · 13 页主讲，1 页答疑目录，12 页备查。PPT 的备注与本手册共用同一份英文口播和答疑。
 
-**用法**　只读英文引文。时间是换页目标，已给指图和交接留出空间。主讲按 6:50 排练，上限 7 分钟。若慢了，先删第 6 页的 L12 补充和第 9 页的词汇解释，保留第 8 页的达标条件和第 12 页的局限。
+**用法**　只读英文引文，括号中的占比可不念。时间是换页目标，已给指图和交接留出空间。主讲按 6:50 排练，上限 7 分钟。若慢了，先删第 6 页的 L12 补充和第 9 页的词汇解释，保留第 8 页的达标条件和第 12 页的局限。
 
 | 讲者 | 页码 | 交接时间 | 讲清一个问题 |
 |---|---|---|---|
@@ -28,57 +28,59 @@
 >
 > All models used the same samples. We fit TF-IDF on training text alone and looked for the first budget where mean test F1 across three seeds met our target.
 
-#### 3 · One word points to a Mac　0:58–1:30
+#### 3 · TF-IDF and rare words　0:58–1:30
 
-*IIsi 可以读作 “Mac two-S-I”。不用读帖子编号。*
+*指向蓝色 IIsi，再对比两行 IDF。两个词在这封帖中各出现一次。*
 
-> Here’s a real post. The writer wants more memory for a Mac IIsi. The model name appears in just twenty-three training posts.
+> We’ll compare both models on this same validation post. The writer wants more memory for a Mac IIsi.
 >
-> TF-IDF gives each word its own feature and gives rare terms more weight. It gets this post right. But with fewer labeled examples, the classifier may never see a useful term like this during training.
+> “IIsi” and “memory” each appear once here. But only twenty-three training posts mention IIsi, compared with two hundred and ten for memory. TF-IDF gives the rarer term more weight. The classifier correctly predicts Mac hardware.
 
 #### 4 · Tuning versus features　1:30–2:10
 
-*先讲为什么查 C，再指向高亮行和 +1.52。交给 Ji。*
+*先看 18 次的构成，再看 12 次检查和左侧验证表。把 test 增益和 validation 增益分开说。*
 
-> TF-IDF always chose ten, the largest C we offered. A larger C means weaker regularization. Were we stopping too soon?
+> TF-IDF chose the largest C in all eighteen runs. That’s five budgets at 192 tokens and one at 48, each with three seeds. Would weaker regularization help?
 >
-> We tested six values from 0.01 to 1,000. The wider grid changed none of the twelve baseline choices.
+> We widened the grid to six values. Neither baseline changed its choice across two budgets and three seeds.
 >
-> Then we changed the features. Bigrams hurt. Using log counts reduced the influence of repeated words and gained 1.52 validation points. It also helped at every test budget.
+> Changing the features mattered. Bigrams hurt, but log counts gained 1.52 validation points and helped at every test budget.
 >
-> Chenkai, what happens when we add a pretrained encoder?
+> Chenkai, how did MiniLM read that same post?
 
 ### Chenkai Ji
 
-#### 5 · Same post, different prediction　2:10–2:40
+#### 5 · MiniLM and context　2:10–2:40
 
-*回到同一篇验证帖，指向作者想加内存的句子。*
+*同一篇验证帖，强调橙色词组。高亮用于解释语境，并非模型注意力热图。*
 
-> MiniLM reads the same post in context. We froze its six layers, averaged the token vectors while ignoring padding, and normalized the result. Only the logistic classifier learned from our labels.
+> Here’s the same post. The jump from five to seventeen megabytes tells us “memory” means RAM. Both Mac and PC users make that upgrade.
 >
-> Here, MiniLM predicted PC hardware. It got the broad subject right but missed the platform. Does it still help overall?
+> MiniLM represents each token in context. We froze the encoder, averaged the token vectors and trained the same kind of classifier. It predicted PC hardware, missing the platform. How well did it do overall?
 
 #### 6 · MiniLM and label savings　2:40–3:12
 
 *先指 5% 的差距，再指 25% 的第一个达标点。*
 
-> At the smallest budget, MiniLM led by almost twenty test F1 points. It first met our target with 2,404 training labels. TF-IDF needed the full pool. That’s a seventy-five percent saving.
+> At the smallest budget, MiniLM led by almost twenty test F1 points. It first met our target with 2,404 training labels (25%). TF-IDF needed the full pool. That’s a seventy-five percent saving.
 >
 > We also tried twelve layers. The validation gain stayed below half a point, while encoding took about seventy-two percent longer.
 
-#### 7 · Complementary errors　3:12–3:48
+#### 7 · Why combine the two representations?　3:12–3:48
 
-*183 和 155 是两个方向的互补，123 和 46 是 Hybrid 相对 MiniLM 的变化。*
+*先看 155 与 183。再看第 51676 号帖的两组特征，按代码顺序先 MiniLM 再 TF-IDF。最后看净增 77。*
 
-> With the full training pool, we checked which validation posts each model got right. On 338 posts, exactly one of them was correct. Sometimes the words helped, and sometimes the context helped.
+> MiniLM alone was right on 155 validation posts. TF-IDF alone was right on another 183. Could we use both clues?
 >
-> We put both feature vectors side by side and trained one classifier. Compared with MiniLM, the hybrid fixed 123 errors, including the Mac post, and introduced 46. That’s 77 more correct predictions.
+> We match vectors by post ID. We concatenate MiniLM’s semantic features and TF-IDF’s lexical features into one row. One logistic classifier learns how much each feature matters.
+>
+> The hybrid now gets the Mac post right. Against MiniLM, it fixed 123 errors but introduced 46, a net gain of 77.
 
 #### 8 · Hybrid results　3:48–4:20
 
 *指向紫线 10% 的点。强调 “on average”，再交给 Jiang。*
 
-> The hybrid had the highest mean test F1 at every budget. With 962 training labels, it averaged 0.6331, just above our target. Two of three runs passed.
+> The hybrid had the highest mean test F1 at every budget. With 962 training labels (10%), it averaged 0.6331, just above our target. Two of three runs passed.
 >
 > That’s ninety percent fewer training labels than TF-IDF. With the full pool, the hybrid reached just over seventy percent accuracy.
 >
@@ -106,17 +108,19 @@
 
 #### 11 · CPU time　5:35–6:10
 
-*先看 Full run，再看 Classifier grid，两列不能相加。*
+*五档预算乘三个种子，每种方法共 15 次，均为 192 tokens。Full run 已含 Classifier grid，两列不能相加。*
 
-> We timed all four methods on the same CPU across fifteen matched runs. Starting from scratch, MiniLM took about 531 seconds, compared with 113 for TF-IDF. Encoding accounted for nearly all of MiniLM’s time.
+> We timed each method on the same CPU at five budgets with three seeds each. That’s fifteen runs per method, all at 192 tokens.
 >
-> With features ready, the comparison flipped. Fitting the classifier grid took about ten seconds for MiniLM and sixty-five for TF-IDF. That matters when we reuse the same posts.
+> From scratch, MiniLM took 531 seconds against 113 for TF-IDF. Encoding took most of that time.
+>
+> With features ready, fitting the classifier grid took ten seconds for MiniLM and sixty-five for TF-IDF. That matters when we reuse the same posts.
 
 #### 12 · Answer and limitations　6:10–6:43
 
-*回到开场问题，强调 962 是训练标签，计入验证后的节省为 76.5%。*
+*回到开场问题，强调 962（10%）是训练标签，计入验证后的节省为 76.5%。*
 
-> So how many labels did we need? The hybrid met our target with 962 training labels. Including validation, that’s 2,660 labels in total, a 76.5 percent saving over TF-IDF.
+> So how many labels did we need? The hybrid met our target with 962 training labels (10%). Including validation, that’s 2,660 labels in total (23.5% of TF-IDF’s total), a 76.5 percent saving over TF-IDF.
 >
 > If CPU time matters more, log-weighted TF-IDF was much faster. We tested five budgets on one English dataset, so we can’t claim an exact minimum or promise the same savings elsewhere.
 
@@ -168,7 +172,7 @@
 
 > We fit vocabulary and IDF on each training subset, selected C on validation, then exported predictions before joining the test labels. We count the same 1,698 validation labels for every method. That reduces the hybrid’s saving from 90 percent to 76.5 percent.
 
-*备查：全套训练加验证成本分别是 TF-IDF 11,314、L6 4,102、Hybrid 2,660。L6 节省 63.7%。第 21 页表格列的是训练数，完整总数在该页备注。这里未计入测试集制作成本和预训练成本。*
+*备查：以 TF-IDF 的训练加验证标签总数为基准，三者分别是 TF-IDF 11,314（100%）、L6 4,102（36.3%）、Hybrid 2,660（23.5%）。L6 节省 63.7%。第 21 页表格列的是训练数，完整总数在该页备注。这里未计入测试集制作成本和预训练成本。*
 
 #### Q4 · Why 0.6308? Would the answer change at 0.65?　Xie · 2、21
 
@@ -186,7 +190,7 @@
 
 #### Q6 · Why did log counts help while bigrams hurt?　Xie · 4、16
 
-> Log counts reduce the influence of repeated words without changing the vocabulary. With 962 labels this gained 1.52 validation points. Adding word pairs made the vocabulary about five and a half times larger and lowered validation F1. A plausible reason is that many pairs had too few examples.
+> Log counts reduce the influence of repeated words without changing the vocabulary. With 962 labels (10%) this gained 1.52 validation points. Adding word pairs made the vocabulary about five and a half times larger and lowered validation F1. A plausible reason is that many pairs had too few examples.
 
 *主结果按原始 C 网格，0.5408 → 0.5560，提升 1.52 分。扩展网格 0.5408 → 0.5565，提升 1.57 分。词频变换只对正计数使用 1 + ln(tf)。*
 
@@ -204,11 +208,11 @@
 
 #### Q9 · Why don’t 41,127 word features overwhelm 384 dense features?　Ji · 7、18
 
-> Dimension alone doesn’t determine a block’s size. We normalized each nonzero block before concatenation, then learned the coefficients jointly. At full budget, removing word features cost 4.95 validation points. Removing MiniLM cost 2.89 points.
+> We matched the rows by post ID and L2-normalized each nonzero block. We placed 384 MiniLM features beside 41,127 word features. They can have different lengths because the classifier learns a separate coefficient for each feature and class. At full budget, removing word features cost 4.95 validation points. Removing MiniLM cost 2.89 points.
 
-*词表无匹配时 TF-IDF 是零向量。两块尺度相近不代表贡献各占一半。第 18 页是独立消融，在训练子集内部三折交叉验证选 C。正式协议在验证集选 C。*
+*词表无匹配时 TF-IDF 是零向量。两块尺度相近不代表贡献各占一半。正式拼接代码按 MiniLM 在前、TF-IDF 在后的顺序横向拼接。第 18 页是独立消融，在训练子集内部三折交叉验证选 C。正式协议在验证集选 C。*
 
-#### Q10 · Did all three samples clear the target at 962 labels?　Ji · 8、22
+#### Q10 · Did all three samples clear the target at 962 labels (10%)?　Ji · 8、22
 
 > Two did. The three scores were 0.6386, 0.6257 and 0.6351. The mean was 0.6331, only about 0.23 F1 points above the target. We report the first measured budget where the mean passed. A new training sample could fall short.
 
@@ -230,7 +234,7 @@
 
 > We changed the training inputs as well as the evaluation inputs. Short posts could be identical in both settings and still receive different predictions from the two fitted models. On validation posts of one to 48 tokens, TF-IDF accuracy rose from 32.2 to 37.6 percent with the longer training limit.
 
-*可选实例：测试帖 38819 在种子 0、962 标签下，两个模型用 48 个 token 都预测 electronics，用 192 个都预测正确的 computer graphics。较长版本出现了 shaders、surfaces 等词。这是配对现象，不能给某个词单独归因。若要隔离推理截断，固定同一个 192-token 模型再分别输入两种长度。*
+*可选实例：测试帖 38819 在种子 0、962（10%）标签下，两个模型用 48 个 token 都预测 electronics，用 192 个都预测正确的 computer graphics。较长版本出现了 shaders、surfaces 等词。这是配对现象，不能给某个词单独归因。若要隔离推理截断，固定同一个 192-token 模型再分别输入两种长度。*
 
 #### Q14 · Which topics favor each model?　Jiang · 24
 
@@ -254,17 +258,28 @@
 
 #### Q18 · Does the 95% interval prove the hybrid cleared 0.6308?　Jiang · 21、22
 
-> No. At 962 labels, that interval measures the hybrid’s lead over MiniLM, from 1.42 to 2.16 F1 points. We resampled the same test posts for both methods, keeping the fitted models fixed. The three-seed spread reflects a different source of uncertainty.
+> No. At 962 labels (10%), that interval measures the hybrid’s lead over MiniLM, from 1.42 to 2.16 F1 points. We resampled the same test posts for both methods, keeping the fitted models fixed. The three-seed spread reflects a different source of uncertainty.
 
 *配对 Bootstrap 重采样单位是帖子，2,000 次，种子 4450。第 21 页是逐预算的模型差值区间，第 22 页是训练抽样的样本标准差。两者都不能直接充当对固定阈值的置信区间。*
 
 #### Q19 · Why do the timing tables elsewhere report 18 runs?　Xie · 11、26
 
-> The two original baselines also ran three short-input conditions. For a fair four-way comparison, we kept only the fifteen shared conditions at 192 tokens. The full time includes the classifier grid. The faster grid matters when we already have the features.
+> Five budgets times three seeds gave fifteen runs per method at 192 tokens. Each baseline also ran the ten percent budget at 48 tokens with three seeds, bringing its total to eighteen. For timing, we compared only the fifteen shared runs. The full time includes the classifier grid. The faster grid matters when we already have the features.
 
 *不要把 0.16 秒缓存重载时间说成完整预测时间。4.7 倍指全流程耗时比，6.5 倍指特征就绪后分类器网格的速度比。*
 
-## 三、核对依据
+## 三、案例与实验次数速查
+
+- 五档训练预算按训练池占比标注，分别为 481 (5%)、962 (10%)、2,404 (25%)、4,808 (50%)、9,616 (100%)。训练与验证合计时，占比单独以 TF-IDF 的 11,314 个标签为基准。
+
+- 第 3、5、7 页均用验证帖 51676，9,616 篇训练帖（100%）、种子 0、192 个子词上限。三路输入的文本摘要相同，真实标签为 Mac hardware。TF-IDF 和 Hybrid 判对，MiniLM-L6 判为 PC hardware。
+- 第 3 页中 IIsi 和 memory 在该帖中各出现一次。按训练文档频率计算，平滑 IDF = 1 + ln((9,616 + 1) / (df + 1))，分别为 6.99 和 4.82。这是归一化前的词频权重，分类器另外学习各词的类别系数。
+- 第 7 页将同一帖子的 384 个语义特征和 41,127 个词项特征横向拼成一行，共 41,511 维。全量词表只适用于该训练预算。183 + 155 = 338 是两个基线中恰好一方正确的帖子数，123 − 46 = 77 是 Hybrid 相对 L6 的净增加数。
+- 第 4、11、15 页的 192-token 实验使用 5 档预算（5%、10%、25%、50%、100%）× 3 个种子（0、1、2），每种方法 15 个条件。两个基线各加做 48-token 的 10% 档 × 3 个种子，各有 18 个条件。扩展网格另取 2 个基线 × 2 档预算（10%、100%）× 3 个种子，共 12 个条件，每个条件 6 个 C，共 72 次候选拟合。
+
+## 四、核对依据
+
+- [共享前缀](../prepare_data.py)、[MiniLM 编码](../minilm_features.py)、[正式拼接](../experiments/plan_b_candidates.py)及三路验证预测（[TF-IDF](../outputs/tfidf_validation/predictions.csv)、[MiniLM](../outputs/minilm_validation/predictions.csv)、[Hybrid](../outputs/tfidf_minilm_l6_validation/predictions.csv)）。
 
 - [当前 PPT](./team07_d2.pptx) 的 13 页主讲、13 页隐藏页、页内链接和演讲者备注。
 - [课程项目说明](../IntroML-FinalProject.pdf)和[演讲评分表](../ML-Presentation-Grading.pdf)。
