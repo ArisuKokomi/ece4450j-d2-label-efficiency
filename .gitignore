@@ -5,3 +5,4 @@ __pycache__/
 /data/embeddings/
 /data/rebuild/
 /outputs/replay*/
+/presentation/~$*.pptx

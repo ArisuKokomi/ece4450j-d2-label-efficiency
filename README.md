@@ -15,7 +15,7 @@
 
 在 10% 预算下，5,946 / 7,532 篇测试帖的前缀实际缩短。192 减 48 的平均测试 Macro-F1 为 TF-IDF +0.148972、L6 +0.068905。95% 配对 bootstrap 区间分别为 [0.141267, 0.156586]、[0.062204, 0.075826]。每次重采样在所有种子与方法间共用同一组帖子。正式两种方法的 18 条件同机分项计时合计 116.19 秒和 606.80 秒。[逐种子变化](outputs/final_evaluation/length_by_seed.csv) · [配对区间](outputs/final_evaluation/paired_bootstrap.csv) · [同机成本](outputs/same_machine_timing/summary.csv)
 
-**交付文件**包括[英文 PDF 报告](report/Team07_D2.pdf)、[可编辑报告源文件](report/Team07_D2.html)、[验证集配对诊断与八个案例](outputs/validation_diagnostics/analysis.md)、[团队幻灯片](presentation/team07_d2.pptx)及[英文讲稿与个人问答](presentation/speaker_notes_and_qa.md)。报告内附贡献表、AI 使用说明和项目引用，供三位成员复核署名和陈述。
+**交付文件**包括[英文 PDF 报告](report/Team07_D2.pdf)、[可编辑报告源文件](report/Team07_D2.html)、[验证集配对诊断与八个案例](outputs/validation_diagnostics/analysis.md)、[团队幻灯片](presentation/team07_d2.pptx)及[英文讲稿与个人问答](presentation/speaker_script_and_qa.md)。第 1–13 页的备注包含分角色口播与计时提示。第 13 页点击 “Click for experiment details” 可打开隐藏的答疑目录，按主题查找 19 个问题和对应实验。报告内附贡献表、AI 使用说明和项目引用，供三位成员复核署名和陈述。
 
 **复算顺序。** 在仓库根目录激活下文的 Conda 环境。第一条从已发布盲预测独立重放评分，输出目录需为新目录；已提交的正式结果保存在 `outputs/final_evaluation`。第二条从正式评分表绘图。第三条重建验证集诊断，有本机 `prefixes_validation.jsonl.gz` 时也会重新检查八个案例的原文片段；需要恢复正文时先执行 `python prepare_data.py`。以上评分和绘图均无需重训模型。
 
@@ -379,5 +379,3 @@ assert train.index.intersection(validation.index).empty
 48 和 192 均以 MiniLM 正文子词计数，特殊 token 另计。计算原文字符位置时显式关闭自动截断和填充。超过上限时按第 48 或 192 个子词的结束字符位置切原文，较短帖子保留完整字符串。生成器逐篇重新编码两个前缀，并核对 token ID 序列与原文对应前缀一致。
 
 2026 年 11 月 23 日在课程环境中完成验收。逐条对照官方帖子的 ID、标签及原文，核对了三个集合的互斥性、各类别的抽样配额、各档的嵌套关系，以及全部 37,692 份正文前缀。一次独立重建的六个输出文件与已发布文件逐字节相同。
-
-本阶段由 Codex（GPT-6.2 Astra）辅助实现和执行数据准备。组员可用上述离线命令复核清单、计数和文件摘要，并在课程要求的贡献记录中登记自己的核验或实验工作。
