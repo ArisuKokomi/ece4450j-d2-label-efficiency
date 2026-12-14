@@ -16,37 +16,41 @@
 
 #### 1 · Opening　0:00–0:18
 
-> How many forum posts would you label by hand to train a topic classifier? We’re Team Seven. I’m Zhuoyang, presenting with Chenkai and Youchen. Can a pretrained model cut that workload?
+> We’re Team Seven. I’m Zhuoyang, presenting with Chenkai and Youchen. Our project starts with a motivation: How many forum posts would you label by hand to train a topic classifier? Can a pretrained model cut that workload?
 
 #### 2 · One target　0:18–0:58
 
 *指向 0.6308，再扫过三个数据集。只需读出目标数值，右侧数量留给观众看。*
 
-> We removed headers, footers and quoted replies, then classified the posts into twenty topics. We tuned logistic regression on validation data and tested on later posts.
+> We classified the Newsgroups posts into twenty topics and removed headers, signatures and quoted replies. We tuned logistic regression on validation data and tested on later posts.
 >
-> Macro F1 weights each topic equally. Before testing, we set our target at 0.6308, TF-IDF’s mean validation score with a quarter of the training pool.
+> Macro F1 weights each topic equally. Before testing, we set our target at 0.6308, this is TF-IDF’s mean validation score with a quarter of the training pool.
 >
-> All models used the same samples. We fit TF-IDF on training text alone and looked for the first budget where mean test F1 across three seeds met our target.
+> All models used the same samples. We fit TF-IDF on training text alone and looked for the first budget where mean test F1 met our target.
 
 #### 3 · TF-IDF and rare words　0:58–1:30
 
 *指向蓝色 IIsi，再对比两行 IDF。两个词在这封帖中各出现一次。*
 
-> We’ll compare both models on this same validation post. The writer wants more memory for a Mac IIsi.
+> To help you understand, we’ll compare both models on this same validation post. 
 >
-> “IIsi” and “memory” each appear once here. But only twenty-three training posts mention IIsi, compared with two hundred and ten for memory. TF-IDF gives the rarer term more weight. The classifier correctly predicts Mac hardware.
+> TF-IDF gives rare words more weight. In this post, the writer wants more memory for a Mac IIsi.
+>
+> “IIsi” and “memory” each appear once here. But only twenty-three training posts mention IIsi, compared with two hundred and ten for memory. TF-IDF gives the less common term "IIsi" more weight, so the classifier correctly predicts Mac hardware.
 
 #### 4 · Tuning versus features　1:30–2:10
 
 *先看 18 次的构成，再看 12 次检查和左侧验证表。把 test 增益和 validation 增益分开说。*
 
-> TF-IDF chose the largest C in all eighteen runs. That’s five budgets at 192 tokens and one at 48, each with three seeds. Would weaker regularization help?
+> Here is the ablation study.
 >
-> We widened the grid to six values. Neither baseline changed its choice across two budgets and three seeds.
+> For the regularization C, we tried 0.1, 1, and 10 at first. TF-IDF chose the largest C in all eighteen runs. That’s totally 6 budgets at two length, with three seeds. So we ask: would weaker regularization help?
 >
-> Changing the features mattered. Bigrams hurt, but log counts gained 1.52 validation points and helped at every test budget.
+> We widened the C grid to six values. We found neither TF-IDF nor MiniLM baseline changed its choice across two budgets and three seeds.
 >
-> Chenkai, how did MiniLM read that same post?
+> C is not the bottleneck. But changing the features mattered. We further tried log word counts and bigrams. The bigram hurt, but log counts gained 1.52 validation points and helped at every test budget.
+>
+> Next, Chenkai will delve deeper into MiniLM.
 
 ### Chenkai Ji
 
