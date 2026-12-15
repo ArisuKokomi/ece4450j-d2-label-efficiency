@@ -11,11 +11,11 @@
 | 次线性 TF-IDF（方案 B） | 100% | 9,616 | 11,314 | 0.659209 |
 | TF-IDF + L6（方案 B） | 10% | 962 | 2,660 | 0.633121 |
 
-共同门槛是 25% 档 TF-IDF 在验证集上的三个种子平均值 `0.6307808362002119`。按各已测档的平均测试 Macro-F1 判定，正式主对照节省 **7,212 个训练标签（75%）**；计入双方固定的 1,698 个验证标签后节省 **63.74%**。五档测试中 L6 均领先，差距由 0.1986 收窄到 0.0139。100% 档的验证集排序与官方测试集不同。[各条件与达标预算](outputs/final_evaluation/) · [学习曲线](report/figures/learning_curve.png)
+共同门槛是 25% 档 TF-IDF 在验证集上的三个种子平均值 `0.6307808362002119`。按各已测档的平均测试 Macro-F1 判定，正式主对照节省 **7,212 个训练标签（75%）**；计入双方固定的 1,698 个验证标签后节省 **63.74%**。五档测试中 L6 均领先，差距由 0.1986 收窄到 0.0139。100% 档的验证集排序与官方测试集不同。[各条件与达标预算](outputs/final_evaluation/) · [学习曲线与全量准确率（报告第 3 页）](report/Team07_D2.pdf#page=3)
 
 在 10% 预算下，5,946 / 7,532 篇测试帖的前缀实际缩短。192 减 48 的平均测试 Macro-F1 为 TF-IDF +0.148972、L6 +0.068905。95% 配对 bootstrap 区间分别为 [0.141267, 0.156586]、[0.062204, 0.075826]。每次重采样在所有种子与方法间共用同一组帖子。正式两种方法的 18 条件同机分项计时合计 116.19 秒和 606.80 秒。[逐种子变化](outputs/final_evaluation/length_by_seed.csv) · [配对区间](outputs/final_evaluation/paired_bootstrap.csv) · [同机成本](outputs/same_machine_timing/summary.csv)
 
-**交付文件**包括[英文 PDF 报告](report/Team07_D2.pdf)、[可编辑报告源文件](report/Team07_D2.html)、[验证集配对诊断与八个案例](outputs/validation_diagnostics/analysis.md)、[团队幻灯片](presentation/team07_d2.pptx)及[英文讲稿与个人问答](presentation/speaker_script_and_qa.md)。第 1–13 页的备注包含分角色口播与计时提示。第 13 页点击 “Click for experiment details” 可打开隐藏的答疑目录，按主题查找 19 个问题和对应实验。报告内附贡献表、AI 使用说明和项目引用，供三位成员复核署名和陈述。
+**交付文件**包括[英文 PDF 报告](report/Team07_D2.pdf)、[报告生成源文件](report/build_report.py)、[验证集配对诊断与八个案例](outputs/validation_diagnostics/analysis.md)、[团队幻灯片](presentation/team07_d2.pptx)及[英文讲稿与个人问答](presentation/speaker_script_and_qa.md)。第 1–13 页的备注包含分角色口播与计时提示。第 13 页点击 “Click for experiment details” 可打开隐藏的答疑目录，按主题查找 19 个问题和对应实验。报告内附贡献表、AI 使用说明和项目引用，供三位成员复核署名和陈述。
 
 **复算顺序。** 在仓库根目录激活下文的 Conda 环境。第一条从已发布盲预测独立重放评分，输出目录需为新目录；已提交的正式结果保存在 `outputs/final_evaluation`。第二条从正式评分表绘图。第三条重建验证集诊断，有本机 `prefixes_validation.jsonl.gz` 时也会重新检查八个案例的原文片段；需要恢复正文时先执行 `python prepare_data.py`。以上评分和绘图均无需重训模型。
 
@@ -25,7 +25,16 @@ python -m experiments.plot_final_evaluation
 python -m experiments.validation_diagnostics --output-dir outputs/replay_validation_diagnostics
 ```
 
-数据与模型版本、训练流程及同机计时的复现命令见下文。用浏览器打开报告 HTML 后按 A4 打印为 PDF，关闭浏览器打印页眉页脚，即可导出报告。
+数据与模型版本、训练流程及同机计时的复现命令见下文。报告以仓库中的正式结果为准，图表直接嵌入 PDF。上面的绘图命令用于单独导出图片，生成报告无需这些图片。
+
+**重新生成报告（可选）。** 在项目根目录使用 Python 3.10 或更高版本。仅生成报告需要 ReportLab，复算模型和评分不需要这一依赖。
+
+```shell
+python -m pip install reportlab==4.4.10
+python report/build_report.py
+```
+
+脚本读取 `data/prepared`、`outputs` 下的清单、预测和评分表，检查达标档位与主题分数后写入 `report/Team07_D2.pdf`。如本地已有正文前缀，还会复核词表覆盖率。Windows 默认从系统字体目录读取 Calibri、Georgia 和 Consolas。其他环境可将 `D2_FONT_DIR` 指向含同名字体文件的目录。图表和表格由数据生成，文字中的固定结论对应本次已锁定的实验，换用新数据时需一并复核。
 
 TF-IDF 和冻结 MiniLM 共用 `data/prepared/` 下的帖子、训练子集与正文前缀。第一次验证集联调用抽样种子 `0`、训练预算 `10`（百分数）、正文上限 `192`，对应 962 篇训练帖子和 1,698 篇验证帖子。
 
